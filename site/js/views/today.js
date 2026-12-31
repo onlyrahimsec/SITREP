@@ -1,6 +1,6 @@
 // The first page: where I am today and what is on the list.
 import { h, link, button, band, calm } from "../dom.js";
-import { board } from "../board.js";
+import { LANDING, board } from "../board.js";
 import { sparks } from "../lock.js";
 import { job } from "./job.js";
 import { record, latest } from "./record.js";
@@ -26,7 +26,8 @@ import {
 } from "../dates.js";
 
 const OWED = 3; // more than this at once is a wall, not a list
-let last = null, // how far today was, so that the lock can move on from there
+let arrived = 0, // when this page was drawn first
+  last = null, // how far today was, so that the lock can move on from there
   shown = null, // the picture on the page
   allOwed = false;
 
@@ -69,18 +70,22 @@ function hero(ctx, list, done) {
 
   const looks = JSON.stringify([key, part, opened, loaded, s.days]);
   if (!shown || shown.looks !== looks) {
+    const since = arrived ? performance.now() - arrived : 0,
+      first = loaded && !(last && last.loaded); // the record is here
+    if (!arrived) arrived = performance.now();
     const picture = board({
         state,
         days: s.days,
         today: key,
         part,
         open: opened,
-        enter: loaded && !(last && last.loaded)
+        lights: first,
+        since: since < LANDING ? since : null
       }),
       [x, y] = picture.shift;
     shown = { looks, picture, scene: h("div", { class: "scene", style: { "--x": x, "--y": y } }, picture.el) };
-    if (last && last.loaded && last.key === key && last.part !== part) move(shown, last, opened && !last.open && owner);
-  } else shown.picture.el.classList.remove("enter"); // the same picture again: it stays, and does not start over
+    if (last && last.key === key && last.part !== part) move(shown, last, !first && opened && !last.open && owner);
+  } else shown.picture.el.classList.remove("lights", "landing"); // the same picture again: it does not start over
   last = { key, part, open: opened, loaded };
 
   return h(
@@ -162,7 +167,9 @@ function status(ctx, list, done) {
       ? null
       : cell(
           known(s.levelName),
-          "level " + (s.level + 1) + (s.toNext ? ", " + s.toNext.toLocaleString("en-GB") + " points to go" : ""),
+          loaded
+            ? "level " + (s.level + 1) + (s.toNext ? ", " + s.toNext.toLocaleString("en-GB") + " points to go" : "")
+            : "level",
           h("span", { class: "bar" }, h("i", { style: { width: Math.round(s.levelPart * 100) + "%" } }))
         ),
     challengeDay(key) // later the headline counts down to it
