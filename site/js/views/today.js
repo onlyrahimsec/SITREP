@@ -1,11 +1,12 @@
 // The first page: where I am today and what is on the list.
-import { h, link, button } from "../dom.js";
-import { padlock, sparks } from "../lock.js";
+import { h, link, button, band, calm } from "../dom.js";
+import { board } from "../board.js";
+import { sparks } from "../lock.js";
 import { job } from "./job.js";
 import { record, latest } from "./record.js";
 import { lineOf } from "../lines.js";
 import { HOME } from "../repo.js";
-import { listOf, canGoLight, MAX_SHIELDS } from "../engine.js";
+import { listOf, canGoLight } from "../engine.js";
 import { tasksFor, goalOf } from "../plan/index.js";
 import {
   START,
@@ -25,8 +26,16 @@ import {
 } from "../dates.js";
 
 const OWED = 3; // more than this at once is a wall, not a list
-let wasOpen = null,
+let last = null, // how far today was, so that the lock can move on from there
+  shown = null, // the picture on the page
   allOwed = false;
+
+function move({ picture, scene }, from, finished) {
+  requestAnimationFrame(() => {
+    if (finished && !calm()) scrollTo({ top: 0, behavior: "smooth" }); // the last job of the day: watch the lock open
+    picture.play(from, () => finished && sparks(scene, picture.lock), finished ? 500 : 0);
+  });
+}
 
 function headline(day) {
   const left = diff(day, EXAM),
@@ -38,45 +47,49 @@ function headline(day) {
 }
 
 function hero(ctx, list, done) {
-  const { s, owner, now } = ctx,
+  const { s, state, owner, now, loaded } = ctx,
     key = s.today,
     before = key < START,
     after = key > END;
-  const open = list.filter((t) => !ctx.state.done[t.id]),
+  const open = list.filter((t) => !state.done[t.id]),
     minutes = open.reduce((sum, t) => sum + t.min, 0);
-  const opened = !before && list.length > 0 && !open.length,
-    over = now >= deadline(key);
+  const opened = !before && !after && list.length > 0 && !open.length,
+    part = before || !list.length ? 0 : done / list.length;
   const mine = before
     ? "The campaign starts tomorrow. These are the first orders."
     : mode(key) === "rest"
       ? "Stand down. Charlie Mike is safe."
       : opened
         ? "All orders done. The rest of the day is yours."
-        : over
+        : now >= deadline(key)
           ? "The day is closed. What is still open comes back tomorrow with a penalty."
           : count(open.length, "job") + " left, about " + span(minutes) + ".";
   const about =
     "I'm Md Rahim Rahman, a penetration tester in Dhaka. I'm working toward a full-time role, and I do it in the open: the plan, what got done today, and what didn't.";
 
-  const pad = h(
-    "figure",
-    { class: "pad" },
-    padlock(list.length ? done / list.length : 0, opened),
-    h(
-      "figcaption",
-      null,
-      before ? count(list.length, "job") + " tomorrow" : [h("b", { text: done + " of " + list.length }), " done today"]
-    )
-  );
-  if (opened && wasOpen === false) requestAnimationFrame(() => sparks(pad));
-  wasOpen = opened;
+  const looks = JSON.stringify([key, part, opened, loaded, s.days]);
+  if (!shown || shown.looks !== looks) {
+    const picture = board({
+        state,
+        days: s.days,
+        today: key,
+        part,
+        open: opened,
+        enter: loaded && !(last && last.loaded)
+      }),
+      [x, y] = picture.shift;
+    shown = { looks, picture, scene: h("div", { class: "scene", style: { "--x": x, "--y": y } }, picture.el) };
+    if (last && last.loaded && last.key === key && last.part !== part) move(shown, last, opened && !last.open && owner);
+  } else shown.picture.el.classList.remove("enter"); // the same picture again: it stays, and does not start over
+  last = { key, part, open: opened, loaded };
 
   return h(
     "section",
-    { class: "hero" },
+    { class: "hero" + (owner ? " mine" : "") },
+    shown.scene,
     h(
       "div",
-      null,
+      { class: "copy" },
       h(
         "p",
         { class: "date" },
@@ -84,7 +97,7 @@ function hero(ctx, list, done) {
         h("span", { class: "keep-together", text: nice(key) + " " + key.slice(0, 4) })
       ),
       h("h1", { class: !challengeDay(key) && key <= EXAM ? "countdown" : null }, headline(key)),
-      h("p", { class: "lead", text: owner && !after ? mine : about }),
+      h("p", { class: "lead", text: owner && !after ? (loaded ? mine : "") : about }),
       owner
         ? null
         : h(
@@ -92,30 +105,75 @@ function hero(ctx, list, done) {
             { class: "row" },
             link("https://www.linkedin.com/in/rahimsec", "Find me on LinkedIn", "btn lime"),
             link(HOME + "/commits/main", "See every commit", "btn")
-          ),
-      after
-        ? null
-        : h(
-            "p",
-            { class: "clock" },
-            h("span", { id: "clock" }),
-            before
-              ? h("span", { text: "until the first orders" })
-              : over
-                ? h("span", { text: "until the next orders" })
-                : h(
-                    "span",
-                    null,
-                    "left, orders close at 2200 Foxtrot, ",
-                    h("span", { class: "keep-together", text: "10 PM in Dhaka" })
-                  )
           )
-    ),
-    after ? null : pad
+    )
   );
 }
 
-function todayList(ctx, list) {
+// The numbers that matter today, in one line across the page.
+function status(ctx, list, done) {
+  const { s, now, loaded } = ctx,
+    key = s.today,
+    before = key < START,
+    after = key > END;
+  const known = (value) => (loaded ? value : "\u00a0"); // no number before the record is here
+  const recent = Array.from({ length: 14 }, (_, i) => addDays(key, i - 13));
+  const mark = (d) => (!d ? "" : d.ok ? "ok" : d.shield ? "saved" : d.rest ? "rest" : d.closed ? "miss" : "now");
+  const cell = (value, label, more = null) =>
+    h(
+      "div",
+      null,
+      h("dt", null, label),
+      h("dd", null, value),
+      more && h("dd", { class: "drawn", "aria-hidden": "true" }, more)
+    );
+  return h(
+    "dl",
+    { class: "status-bar" },
+    before
+      ? cell(count(list.length, "job"), "in the first orders")
+      : after
+        ? cell(known(s.finished.toLocaleString("en-GB")), "jobs done")
+        : cell(known(done + " of " + list.length), "jobs done today"),
+    after
+      ? null
+      : cell(
+          h("span", { id: "clock" }),
+          before
+            ? "until the first orders"
+            : now >= deadline(key)
+              ? "until the next orders"
+              : "left, orders close at 10 PM"
+        ),
+    before
+      ? null
+      : cell(
+          known(count(after ? s.best : s.streak, "day")),
+          after ? "longest Charlie Mike" : "in a row, Charlie Mike",
+          after
+            ? null
+            : h(
+                "span",
+                { class: "dots" },
+                recent.map((d) => h("i", { class: mark(s.days[d]) || null, title: nice(d, false) }))
+              )
+        ),
+    before
+      ? null
+      : cell(
+          known(s.levelName),
+          "level " + (s.level + 1) + (s.toNext ? ", " + s.toNext.toLocaleString("en-GB") + " points to go" : ""),
+          h("span", { class: "bar" }, h("i", { style: { width: Math.round(s.levelPart * 100) + "%" } }))
+        ),
+    challengeDay(key) // later the headline counts down to it
+      ? cell("D-" + diff(key, EXAM), "to the BSCP exam, " + nice(EXAM, false))
+      : key <= END
+        ? cell("Day " + planDay(key), "of the 90-day campaign")
+        : null
+  );
+}
+
+function orders(ctx, list) {
   const { s, state, owner, act, draw } = ctx,
     key = s.today,
     before = key < START,
@@ -128,37 +186,61 @@ function todayList(ctx, list) {
     allOwed = !allOwed;
     draw();
   };
-  const title = before
-    ? "The first orders, " + nice(START, false)
-    : "Orders of the day" + (state.light[key] ? ", light duty" : "");
   const carried = owed.length
-    ? h(
-        "section",
-        { class: "debt" },
-        h("h2", { text: "Overdue orders" }),
+    ? band(
+        "Overdue orders",
         h("p", { class: "muted", text: "These were due earlier. Each one costs points every night until it is done." }),
-        h(
-          "ul",
-          { class: "jobs" },
-          shown.map((t) => job(t, ctx, { late: t.late, next: owner && t === first }))
-        ),
-        owed.length > OWED
-          ? button(allOwed ? "Show fewer" : "Show " + (owed.length - OWED) + " more", toggle, "small quiet")
-          : null
+        [
+          h(
+            "ul",
+            { class: "jobs" },
+            shown.map((t) => job(t, ctx, { late: t.late, next: owner && t === first }))
+          ),
+          owed.length > OWED
+            ? button(allOwed ? "Show fewer" : "Show " + (owed.length - OWED) + " more", toggle, "small quiet")
+            : null
+        ],
+        "debt"
       )
     : null;
-  const now = h(
-    "section",
-    null,
-    h("h2", { text: title }),
-    list.length
-      ? h(
-          "ul",
-          { class: "jobs" },
-          list.map((t) => job(t, ctx, { future: before, next: owner && t === first }))
-        )
-      : h("p", { class: "muted", text: "No orders today. Stand down." }),
-    owner && !before ? ownJob(act, key) : null
+  const light = owner && s.begun && canGoLight(state, key) && !rest && key <= END,
+    [line, source] = lineOf(planDay(key));
+  const note = owner
+    ? [
+        before ? null : h("blockquote", null, h("p", { text: line }), h("footer", { class: "muted", text: source })),
+        light
+          ? h(
+              "div",
+              { class: "light" },
+              h("p", {
+                class: "muted",
+                text: "Low on energy? Once in seven days the orders can shrink to three small jobs. Charlie Mike stays."
+              }),
+              button("Switch to light duty", () => act({ op: "light" }), "small")
+            )
+          : null
+      ]
+    : [
+        h("p", {
+          class: "muted",
+          text: "New orders every day, closed at 2200 Foxtrot, 10 PM in Dhaka. A missed job comes back and costs points. Every tick is a commit."
+        }),
+        h("p", null, link("./rules", "Read the rules"))
+      ];
+  const now = band(
+    before ? "The first orders, " + nice(START, false) : "Orders of the day" + (state.light[key] ? ", light duty" : ""),
+    note,
+    [
+      list.length
+        ? h(
+            "ul",
+            { class: "jobs" },
+            list.map((t) => job(t, ctx, { future: before, next: owner && t === first }))
+          )
+        : h("p", { class: "muted", text: "No orders today. Stand down." }),
+      owner && !before ? ownJob(act, key) : null
+    ],
+    "orders"
   );
   return owner ? [carried, now] : [now, carried]; // I pay what I owe first, visitors want to see today first
 }
@@ -178,142 +260,35 @@ function ownJob(act, day) {
   return h("form", { class: "row own", onsubmit: submit }, input, h("button", { class: "btn small", text: "Add" }));
 }
 
-function side(ctx) {
-  const { s, state, owner, act } = ctx,
-    key = s.today,
-    before = key < START,
-    goal = goalOf(before ? START : key),
-    reached = goal && state.done[goal.id];
-  const recent = Array.from({ length: 14 }, (_, i) => addDays(key, i - 13));
-  const mark = (d) => (!d ? "" : d.ok ? "ok" : d.shield ? "saved" : d.rest ? "rest" : d.closed ? "miss" : "now");
-  const light = owner && s.begun && canGoLight(state, key) && mode(key) !== "rest" && key <= END;
-  if (before) {
-    return h(
-      "aside",
-      null,
-      h(
-        "section",
-        null,
-        h("h2", { text: "Rules of engagement" }),
-        h("p", {
-          class: "muted",
-          text: "New orders every day, closed at 10 PM. A missed job comes back and costs points. Every tick is a commit."
-        }),
-        h("p", null, link("./rules", "Read the rules"))
-      ),
-      h(
-        "section",
-        null,
-        h("h2", { text: "This week's objective" }),
-        h("p", { class: "big", text: goal.title }),
-        h("p", { class: "muted", text: "By " + nice(goal.day) + "." })
-      )
-    );
-  }
-  return h(
-    "aside",
-    null,
-    h(
-      "section",
-      null,
-      h("h2", { text: "Charlie Mike" }),
-      h("p", { class: "big", text: count(s.streak, "day") }),
-      h(
-        "div",
-        { class: "dots", "aria-hidden": "true" },
-        recent.map((d) => h("i", { class: mark(s.days[d]) || null, title: nice(d, false) }))
-      ),
-      h("p", {
-        class: "muted",
-        text:
-          "“Continue mission”: days in a row with the post, the comments and the study done by 10 PM. Longest " +
-          s.best +
-          ". Armor plates " +
-          s.shields +
-          " of " +
-          MAX_SHIELDS +
-          "."
-      })
-    ),
-    h(
-      "section",
-      null,
-      h("h2", { text: "Level " + (s.level + 1) }),
-      h("p", { class: "big", text: s.levelName }),
-      h(
-        "div",
-        { class: "bar", "aria-hidden": "true" },
-        h("i", { style: { width: Math.round(s.levelPart * 100) + "%" } })
-      ),
-      h("p", {
-        class: "muted",
-        text:
-          s.xp.toLocaleString("en-GB") +
-          " points" +
-          (s.toNext ? ", " + s.toNext.toLocaleString("en-GB") + " to the next level" : "") +
-          (s.penalty ? ". Penalties so far: " + s.penalty.toLocaleString("en-GB") : "") +
-          "."
-      })
-    ),
-    goal
-      ? h(
-          "section",
-          { class: reached ? "goal done" : "goal" },
-          h("h2", { text: "This week's objective" }),
-          h("p", { class: "big", text: goal.title }),
-          h("p", { class: "muted", text: reached ? "Reached." : "By " + nice(goal.day) + "." }),
-          owner
-            ? button(
-                reached ? "Not reached after all" : "Reached it",
-                () => act({ op: reached ? "undo" : "done", id: goal.id }),
-                "small"
-              )
-            : null
-        )
-      : null,
-    challengeDay(key) // later the headline counts down to it
-      ? h(
-          "section",
-          null,
-          h("h2", { text: "D-Day" }),
-          h("p", { class: "big", text: "D-" + diff(key, EXAM) }),
-          h("p", { class: "muted", text: "The BSCP exam, planned for " + nice(EXAM, false) + "." })
-        )
-      : null,
-    light
-      ? h(
-          "section",
-          null,
-          h("h2", { text: "Low on energy?" }),
-          h("p", {
-            class: "muted",
-            text: "Once in seven days the orders can shrink to three small jobs. Charlie Mike stays."
-          }),
-          button("Switch to light duty", () => act({ op: "light" }), "small")
-        )
-      : null,
-    owner
-      ? h(
-          "section",
-          { class: "line" },
-          h("p", { class: "big", text: lineOf(planDay(key))[0] }),
-          h("p", { class: "muted", text: lineOf(planDay(key))[1] })
-        )
-      : null
+function objective({ s, state, owner, act }) {
+  const goal = goalOf(s.today < START ? START : s.today);
+  if (!goal) return null;
+  const reached = Boolean(state.done[goal.id]);
+  return band(
+    "This week's objective",
+    h("p", { class: "muted", text: (reached ? "Reached. It was due " : "Due ") + nice(goal.day) + "." }),
+    [
+      h("p", { class: "statement" + (reached ? " reached" : ""), text: goal.title }),
+      owner
+        ? button(
+            reached ? "Not reached after all" : "Reached it",
+            () => act({ op: reached ? "undo" : "done", id: goal.id }),
+            "small"
+          )
+        : null
+    ],
+    "objective"
   );
 }
 
 export function view(ctx) {
-  const { s, state } = ctx,
+  const { s, state, loaded } = ctx,
     key = s.today;
   const list = key < START ? tasksFor(START) : listOf(state, key),
     done = list.filter((t) => state.done[t.id]).length;
-  return [
-    hero(ctx, list, done),
-    key > END ? null : h("div", { class: "cols" }, h("div", { class: "main" }, todayList(ctx, list)), side(ctx)),
-    record(ctx),
-    latest(ctx)
-  ];
+  const top = [hero(ctx, list, done), status(ctx, list, done)];
+  if (!loaded) return top; // the date and the plan are known at once, the rest waits for the record
+  return [...top, key > END ? null : [orders(ctx, list), objective(ctx)], record(ctx), latest(ctx)];
 }
 
 // The clock on this page: time left until 10 PM, or until the next day.
@@ -332,7 +307,7 @@ export function tick(now, day) {
     two(Math.floor(left / 6e4) % 60) +
     ":" +
     two(Math.floor(left / 1e3) % 60);
-  const done = document.querySelector(".lock.open");
+  const done = last && last.open;
   el.className =
     before || now >= deadline(day) ? "off" : done ? "" : left < 36e5 ? "red" : left < 3 * 36e5 ? "amber" : "";
 }
