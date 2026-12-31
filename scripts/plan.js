@@ -31,11 +31,11 @@ export function planPage() {
     if (dow(day) === 0 || day === START) {
       const end = addDays(day, 6 - dow(day)),
         last = days[days.length - 1];
-      out.push("## " + range(day, end > last ? last : end), "Goal of the week: **" + goalOf(day).title + "**");
+      out.push("## " + range(day, end > last ? last : end), "Objective of the week: **" + goalOf(day).title + "**");
     }
     const n = challengeDay(day),
       post = postOn.get(day);
-    const note = { ramadan: ", Ramadan", rest: ", a day off", normal: "" }[mode(day)];
+    const note = { ramadan: ", Ramadan", rest: ", stand down", normal: "" }[mode(day)];
     const jobs = tasksFor(day)
       .filter((t) => !DAILY.has(t.kind))
       .map((t) => "- " + t.title);
