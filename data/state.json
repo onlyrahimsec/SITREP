@@ -2,7 +2,9 @@
  "v": 1,
  "started": "2027-01-01",
  "done": {},
- "count": {},
+ "count": {
+  "2027-01-01:comment": 1
+ },
  "light": {},
  "own": [],
  "labs": {
