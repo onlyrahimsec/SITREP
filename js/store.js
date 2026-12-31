@@ -1,5 +1,6 @@
 // Holds the record in the page. Visitors get a copy to read.
-// When I tick a job it shows at once, then goes to GitHub one commit at a time. Without internet the changes wait here.
+// When I tick a job it shows at once. A few seconds later it goes to GitHub, one commit at a time, so that a slip I take
+// back at once never becomes a commit. Without internet the changes wait here.
 import { apply } from "./ops.js";
 import { EMPTY } from "./engine.js";
 import { addDays, dayKey, deadline, END, START } from "./dates.js";
@@ -7,12 +8,14 @@ import { logOf } from "./remind.js";
 import * as repo from "./repo.js";
 import * as key from "./key.js";
 
-const WAITING = "ops-waiting";
+const WAITING = "ops-waiting",
+  PAUSE = 4000; // milliseconds
 let saved = { ...EMPTY },
   sha = null,
   state = { ...EMPTY },
   waiting = [],
   busy = false,
+  timer = 0,
   tries = 0,
   logsDone = "";
 let onchange = () => {},
@@ -56,7 +59,7 @@ async function openAsOwner() {
   await pull();
   state = withWaiting(saved);
   if (!state.started && dayKey(Date.now()) >= START) act({ op: "start" });
-  else flush();
+  flush(true);
 }
 
 export async function load() {
@@ -85,18 +88,44 @@ export function act(op) {
     onproblem(e.message);
     return false;
   }
-  waiting.push({ ...op, at });
+  add({ ...op, at });
+  state = withWaiting(saved);
   keep();
   onchange();
-  flush();
+  later();
   return true;
 }
 
-async function flush() {
+// Two changes to the same thing that have not left yet: a tick and its undo cancel out, a new number replaces the old one.
+const OPPOSITE = { done: "undo", undo: "done", light: "full", full: "light" },
+  NUMBER = new Set(["count", "labs", "reach", "link", "base", "metrics"]);
+function add(op) {
+  const born = op.op === "drop" ? waiting.findIndex((w) => w.op === "own" && w.key === op.id) : -1;
+  if (born > (busy ? 0 : -1)) {
+    waiting = waiting.filter((w) => w.key !== op.id && w.id !== op.id); // a job of my own that nobody has seen yet
+    return;
+  }
+  const i = waiting.findLastIndex((w) => w.id === op.id),
+    before = waiting[i];
+  if (before && !(busy && i === 0)) {
+    const opposite = before.op === OPPOSITE[op.op];
+    if (opposite || (before.op === op.op && NUMBER.has(op.op))) waiting.splice(i, 1);
+    if (opposite) return;
+  }
+  waiting.push(op);
+}
+
+function later() {
+  clearTimeout(timer);
+  if (waiting.length) timer = setTimeout(flush, Math.max(0, waiting[0].at + PAUSE - Date.now()));
+}
+
+// all: send what is waiting now, because the page may be closed any moment
+export async function flush(all = false) {
   if (busy || !store.owner) return;
   busy = true;
   try {
-    while (waiting.length) {
+    while (waiting.length && (all === true || Date.now() - waiting[0].at >= PAUSE)) {
       const { at, ...op } = waiting[0];
       let next = null;
       try {
@@ -123,9 +152,9 @@ async function flush() {
       state = withWaiting(saved);
       onchange();
     }
-    await writeLogs();
+    if (!waiting.length) await writeLogs();
     busy = false;
-    if (waiting.length) flush(); // ticked while the logs were being written
+    later();
   } catch (e) {
     busy = false;
     if (e.message === "key") {

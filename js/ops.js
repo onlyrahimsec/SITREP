@@ -62,7 +62,7 @@ export function apply(raw, op, now) {
       delete s.done[op.id];
       delete s.count[op.id];
       if (task.kind === "study") delete s.labs.log[task.day];
-      return saved(on + "Reopen, " + name);
+      return saved(task.kind === "goal" ? "Weekly objective reopened: " + name : on + "Reopen, " + name);
     case "count": {
       if (!task.need) throw new Error("no counter");
       const n = whole(op.n, task.need);
