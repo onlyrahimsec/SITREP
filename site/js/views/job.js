@@ -153,22 +153,18 @@ export function job(t, ctx, { late = 0, future = false, next = false } = {}) {
           t.core && !late ? h("span", { class: "keep", text: "keeps Charlie Mike" }) : null
         ]
       : h("span", { class: late ? "owed" : null, text: status(t, ctx, { late, future }) });
+  const more = [pips, mine ? extras(t, ctx) : null].flat().filter(Boolean);
   return h(
     "li",
     { class: "job" + (done ? " done" : "") + (late ? " late" : "") },
     tick,
     h(
-      "div",
-      null,
-      h(
-        "p",
-        { class: "name" },
-        next ? h("b", { class: "first", text: "Start here" }) : null,
-        url ? link(url, nameOf(t)) : nameOf(t)
-      ),
-      pips,
-      h("p", { class: "facts" }, facts),
-      mine ? extras(t, ctx) : null
-    )
+      "p",
+      { class: "name" },
+      next ? h("b", { class: "first", text: "Start here" }) : null,
+      url ? link(url, nameOf(t)) : nameOf(t)
+    ),
+    h("p", { class: "facts" }, facts),
+    more.length ? h("div", { class: "more" }, more) : null
   );
 }
