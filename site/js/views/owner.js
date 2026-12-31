@@ -89,12 +89,12 @@ function settings({ state, act, draw, reload }) {
   const notify = async () => {
     const on = !isOn();
     if (!(await turn(on))) return toast("Chrome did not allow notifications for this site", true);
-    if (on) show("Track\nNotifications are on.");
+    if (on) show("SITREP\nNotifications are on.");
     return draw();
   };
   const copy = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 1)], { type: "application/json" }));
-    h("a", { href: url, download: "track-record.json" }).click();
+    h("a", { href: url, download: "sitrep-record.json" }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const leave = (how) => () => {
@@ -102,7 +102,7 @@ function settings({ state, act, draw, reload }) {
     reload();
   };
   return [
-    h("p", { class: "lead", text: "Signed in. Today's list can be ticked, and every tick is a commit." }),
+    h("p", { class: "lead", text: "Signed in. Today's orders can be ticked, and every tick is a commit." }),
     h(
       "section",
       null,
