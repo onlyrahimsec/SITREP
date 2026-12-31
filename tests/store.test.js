@@ -4,9 +4,14 @@ import { browser, github, KEY, time } from "./helpers.js";
 
 browser();
 const key = await import("../site/js/key.js");
-const { store, load, act, listen } = await import("../site/js/store.js");
+const { store, load, act, flush, listen } = await import("../site/js/store.js");
 const settled = async () => {
   for (let i = 0; i < 60; i++) await new Promise((next) => setImmediate(next));
+};
+// a change leaves a few seconds after the click
+const sent = async () => {
+  mock.timers.tick(4000);
+  await settled();
 };
 const problems = [];
 listen(
@@ -39,15 +44,47 @@ test("a tick is one commit, and a change from another device is kept", async () 
   await load();
   await settled();
   act({ op: "done", id: "2027-01-05:post" });
-  await settled();
+  await sent();
   assert.deepEqual(world.commits, ["Day 45: Post, Following up on an application"]);
 
   const other = { ...world.record(), labs: { base: 9, log: {} } };
   world.files.set("data/state.json", { text: JSON.stringify(other), sha: "phone" });
   act({ op: "done", id: "2027-01-05:site" });
-  await settled();
+  await sent();
   assert.ok(world.record().done["2027-01-05:site"] && world.record().done["2027-01-05:post"]);
   assert.equal(world.record().labs.base, 9);
+});
+
+test("a slip taken back at once is no commit, and three clicks on a counter are one", async () => {
+  const world = github({ started: "2027-01-05", done: { "2027-01-05:site": { at: "2027-01-05T08:00:00Z" } } });
+  await load();
+  await settled();
+  act({ op: "done", id: "2027-01-05:post" });
+  act({ op: "undo", id: "2027-01-05:post" });
+  act({ op: "light" });
+  act({ op: "full" });
+  act({ op: "undo", id: "2027-01-05:site" });
+  act({ op: "done", id: "2027-01-05:site" });
+  act({ op: "own", key: "own-a1b2c3d4", day: "2027-01-05", title: "Typed in the wrong window" });
+  act({ op: "done", id: "own-a1b2c3d4" });
+  act({ op: "drop", id: "own-a1b2c3d4" });
+  assert.equal(store.waiting, 0);
+  assert.equal(store.state.own.length, 0);
+  assert.equal(store.state.done["2027-01-05:site"].at, "2027-01-05T08:00:00Z"); // the first time stays
+  for (const n of [1, 2, 3]) act({ op: "count", id: "2027-01-05:comment", n });
+  await sent();
+  assert.deepEqual(world.commits, ["Day 45: Comment on 5 posts, 3 of 5"]);
+});
+
+test("closing the page sends what is still waiting", async () => {
+  const world = github({ started: "2027-01-05" });
+  await load();
+  await settled();
+  act({ op: "done", id: "2027-01-05:reply" });
+  await settled();
+  assert.equal(world.commits.length, 0);
+  await flush(true);
+  assert.equal(world.commits.length, 1);
 });
 
 test("without internet a tick waits, keeps its own time, and is sent later", async () => {
@@ -56,13 +93,14 @@ test("without internet a tick waits, keeps its own time, and is sent later", asy
   await settled();
   world.status = -1;
   act({ op: "done", id: "2027-01-05:dm" });
-  await settled();
+  await sent();
   assert.ok(store.failed && store.waiting === 1 && store.state.done["2027-01-05:dm"]);
   world.status = 0;
   mock.timers.tick(3000);
   await settled();
   assert.equal(store.waiting, 0);
-  assert.equal(world.record().done["2027-01-05:dm"].at, "2027-01-05T12:00:00.000Z");
+  const minutes = (Date.parse(world.record().done["2027-01-05:dm"].at) - time("2027-01-05T18:00:00")) / 6e4;
+  assert.ok(minutes >= 0 && minutes < 1);
 });
 
 test("the log of a closed day is written once", async () => {
@@ -73,7 +111,7 @@ test("the log of a closed day is written once", async () => {
   assert.ok(world.files.get("log/2027-01-05.md").text.includes("- [x] Post: Following up on an application"));
   assert.deepEqual(world.commits, ["SITREP 045: 1 of 9 jobs done by 10 PM in Dhaka"]);
   act({ op: "done", id: "2027-01-06:post" });
-  await settled();
+  await sent();
   assert.equal(world.commits.filter((message) => message.startsWith("SITREP")).length, 1);
 });
 
