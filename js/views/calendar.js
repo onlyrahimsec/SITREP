@@ -4,7 +4,7 @@ import { job } from "./job.js";
 import { listOf } from "../engine.js";
 import { tasksFor } from "../plan/index.js";
 import { postOn, TYPE } from "../plan/posts.js";
-import { START, END, MONTH, DOW, addDays, challengeDay, count, dow, mode, nice, span } from "../dates.js";
+import { START, END, EXAM, MONTH, DOW, addDays, challengeDay, count, dow, mode, nice, span } from "../dates.js";
 
 let month = 0,
   picked = null;
@@ -14,7 +14,9 @@ function cell(day, { s, draw }) {
   const d = s.days[day],
     post = postOn.get(day),
     n = challengeDay(day),
-    jobs = tasksFor(day).length;
+    study = tasksFor(day).find((t) => t.kind === "study");
+  // the post, or what I study when there is none; browsers never split a word with a capital, so one gets help
+  const text = post ? post.topic.replace("Internat", "Interna\u00adt") : study ? study.title : "Day off";
   const state = d && (d.ok ? "ok" : d.shield ? "saved" : d.closed && !d.rest ? "miss" : "");
   const pick = () => {
     picked = day;
@@ -31,7 +33,7 @@ function cell(day, { s, draw }) {
       onclick: pick
     },
     h("span", { class: "n" }, String(Number(day.slice(8))), n ? h("small", { text: "Day " + n }) : null),
-    h("span", { class: "what", text: post ? post.topic : jobs ? count(jobs, "job") : "Day off" }),
+    h("span", { class: day === EXAM ? "what exam" : post ? "what" : "what quiet", text }),
     d ? h("i", { class: "fill", style: { width: Math.round(d.ratio * 100) + "%" } }) : null
   );
 }

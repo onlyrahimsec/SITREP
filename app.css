@@ -817,12 +817,20 @@ button.tick:hover {
   font-size: 14px;
   line-height: 1.35;
   hyphens: auto;
+  hyphenate-limit-chars: 12 5 4;
   overflow-wrap: anywhere;
   color: var(--soft);
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 5;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+.what.quiet {
+  color: var(--mute);
+}
+.what.exam {
+  color: var(--lime);
+  font-weight: 600;
 }
 .fill {
   position: absolute;
