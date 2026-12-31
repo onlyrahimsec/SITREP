@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { planPage } from "../scripts/plan.js";
+import { allDays, tasksFor } from "../site/js/plan/index.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), ".."),
   site = join(root, "site");
@@ -71,6 +72,19 @@ test("no key, no mail address, and English only", () => {
     assert.ok(!mail.test(text), path);
     assert.ok(!/[\u0980-\u09FF\u0600-\u06FF]/.test(text), path);
   }
+});
+
+test("the numbers in the briefing are the plan's", () => {
+  const facts = [...read(site, "index.html").matchAll(/facts-line"><li>(\d+) posts<\/li><li>(\d+) labs/g)].map((m) =>
+    m.slice(1).map(Number)
+  );
+  const planned = ["01", "02", "03"].map((month) => {
+    const jobs = allDays()
+      .filter((day) => day.slice(5, 7) === month)
+      .flatMap(tasksFor);
+    return [jobs.filter((t) => t.kind === "post").length, jobs.reduce((sum, t) => sum + (t.labs || 0), 0)];
+  });
+  assert.deepEqual(facts, planned);
 });
 
 test("docs/PLAN.md matches the plan the site uses", () => {
