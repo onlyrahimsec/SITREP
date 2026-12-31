@@ -1139,6 +1139,22 @@ td {
   padding: 0.8125rem 1.5rem 0.8125rem 0;
   border-bottom: 1px solid var(--line);
 }
+.blocks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem clamp(1rem, 3vw, 3.5rem);
+  margin-top: 2rem;
+}
+.blocks li {
+  font-weight: 500;
+}
+.blocks img {
+  display: block;
+  width: 100%;
+  max-width: 11.5rem;
+  height: auto;
+  margin-bottom: 0.875rem;
+}
 .words th {
   width: 16rem;
   font-weight: 600;
@@ -1208,6 +1224,9 @@ td {
   display: grid;
   gap: 0.75rem;
   justify-items: start;
+}
+.gate form.row {
+  width: min(22rem, 100%);
 }
 .gate svg {
   display: block;
@@ -1582,6 +1601,9 @@ td {
   .study li {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+  }
+  .blocks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .words tr {
     display: grid;
