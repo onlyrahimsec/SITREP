@@ -1,4 +1,4 @@
-// Serves the site on this computer the way GitHub Pages does: npm run dev, then http://localhost:8080/track/
+// Serves the site on this computer the way GitHub Pages does: npm run dev, then http://localhost:8080/SITREP/
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -13,6 +13,7 @@ const TYPES = {
   json: "application/json",
   webmanifest: "application/manifest+json"
 };
+const BASE = "/SITREP/";
 const site = new URL("../site/", import.meta.url),
   record = new URL("../data/state.json", import.meta.url);
 
@@ -32,7 +33,7 @@ async function open(path) {
 export function serve(port = 8080) {
   const server = http.createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
-    const found = path.startsWith("/track/") ? await open(path.slice(7)) : null;
+    const found = path.startsWith(BASE) ? await open(path.slice(BASE.length)) : null;
     const [body, type] = found || [await readFile(new URL("404.html", site)), "html"];
     res.writeHead(found ? 200 : 404, { "Content-Type": TYPES[type] || "text/plain" });
     res.end(body);
@@ -41,5 +42,5 @@ export function serve(port = 8080) {
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await serve(Number(process.argv[2]) || 8080);
-  console.log("http://localhost:" + (process.argv[2] || 8080) + "/track/");
+  console.log("http://localhost:" + (process.argv[2] || 8080) + BASE);
 }
