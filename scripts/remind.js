@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { compose, TIMES } from "../site/js/remind.js";
 import { dayKey, mode, planDay } from "../site/js/dates.js";
 
-const SITE = "https://onlyrahimsec.github.io/SITREP/";
+const SITE = "https://onlyrahimsec.github.io/SITREP/orders";
 const now = Date.now(),
   today = dayKey(now),
   { SCHEDULED, TG_TOKEN, TG_CHAT, WA_TOKEN, WA_PHONE_ID, WA_TO, WA_TEMPLATE } = process.env;
