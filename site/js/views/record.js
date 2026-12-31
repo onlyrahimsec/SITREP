@@ -1,4 +1,4 @@
-// The record so far: a square for every day, the numbers, the milestones and the latest posts.
+// The service record: a square for every day, the numbers, the medals and the latest posts.
 import { h, link } from "../dom.js";
 import { tasksFor, allDays } from "../plan/index.js";
 import { LABS_NEEDED } from "../plan/study.js";
@@ -24,7 +24,7 @@ export function record({ s }) {
   const about = (d) => nice(d, false) + (s.days[d] ? ": " + s.days[d].done + " of " + s.days[d].total + " done" : "");
   const numbers = [
     ["Days worked", worked],
-    ["Longest streak", s.best],
+    ["Longest Charlie Mike", s.best],
     ["Jobs done", s.finished],
     ["Done by 10 PM", s.finished ? Math.round((s.onTime / s.finished) * 100) + "%" : "0%"],
     ["Posts published", k.post || 0],
@@ -36,7 +36,7 @@ export function record({ s }) {
   return h(
     "section",
     { class: "record" },
-    h("h2", { text: "The record" }),
+    h("h2", { text: "Service record" }),
     h("p", {
       class: "muted",
       text: s.begun
@@ -48,7 +48,7 @@ export function record({ s }) {
       { class: "heat" },
       Array.from({ length: dow(START) }, () => h("i", { class: "blank" })),
       allDays().map((d) =>
-        h("a", { href: "./calendar#" + d, class: shade(s.days[d]), title: about(d), "aria-label": about(d) })
+        h("a", { href: "./campaign#" + d, class: shade(s.days[d]), title: about(d), "aria-label": about(d) })
       )
     ),
     s.begun
@@ -58,7 +58,7 @@ export function record({ s }) {
             { class: "numbers" },
             numbers.map(([label, value]) => h("div", null, h("dt", { text: label }), h("dd", { text: value })))
           ),
-          h("h3", { text: "Milestones" }),
+          h("h3", { text: "Medals" }),
           h(
             "ul",
             { class: "milestones" },
@@ -79,7 +79,7 @@ export function latest({ state }) {
   return h(
     "section",
     null,
-    h("h2", { text: "Latest posts" }),
+    h("h2", { text: "Latest dispatches" }),
     h(
       "ul",
       { class: "latest" },
