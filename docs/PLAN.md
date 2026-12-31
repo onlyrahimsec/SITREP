@@ -36,7 +36,7 @@ Every day: answer the comments on my posts. Until Day 90, on 19 February, also a
 
 ## 1 January to 2 January
 
-Goal of the week: **Put this tracker online**
+Objective of the week: **Put this tracker online**
 
 **Friday, 1 January, Day 41**
 
@@ -50,11 +50,11 @@ Goal of the week: **Put this tracker online**
 - Comment on 5 posts
 - One easy Hack The Box machine
 - Access control: 1 lab
-- Weekly review
+- Weekly after-action review (AAR)
 
 ## 3 January to 9 January
 
-Goal of the week: **List 30 people worth learning from**
+Objective of the week: **List 30 people worth learning from**
 
 **Sunday, 3 January, Day 43**
 
@@ -112,11 +112,11 @@ Goal of the week: **List 30 people worth learning from**
 - Comment on 5 posts
 - Set up a local lab for an open-source app
 - Business logic: 2 labs
-- Weekly review
+- Weekly after-action review (AAR)
 
 ## 10 January to 16 January
 
-Goal of the week: **10 saves on the first two documents**
+Objective of the week: **10 saves on the first two documents**
 
 **Sunday, 10 January, Day 50**
 
@@ -173,11 +173,11 @@ Goal of the week: **10 saves on the first two documents**
 - Comment on 5 posts
 - One Hack The Box machine
 - Cross-site scripting: 3 labs
-- Weekly review
+- Weekly after-action review (AAR)
 
 ## 17 January to 23 January
 
-Goal of the week: **5 real conversations**
+Objective of the week: **5 real conversations**
 
 **Sunday, 17 January, Day 57**
 
@@ -234,11 +234,11 @@ Goal of the week: **5 real conversations**
 - Comment on 5 posts
 - Open-source app: every access control check
 - CSRF, CORS, clickjacking, WebSockets: 3 labs
-- Weekly review
+- Weekly after-action review (AAR)
 
 ## 24 January to 30 January
 
-Goal of the week: **24 labs in one week**
+Objective of the week: **24 labs in one week**
 
 **Sunday, 24 January, Day 64**
 
@@ -295,11 +295,11 @@ Goal of the week: **24 labs in one week**
 - Comment on 5 posts
 - One Hack The Box machine, Active Directory
 - Path traversal and command injection: 3 labs
-- Weekly review
+- Weekly after-action review (AAR)
 
 ## 31 January to 6 February
 
-Goal of the week: **8 applications, each written for the role**
+Objective of the week: **8 applications, each written for the role**
 
 **Sunday, 31 January, Day 71**
 
@@ -356,11 +356,11 @@ Goal of the week: **8 applications, each written for the role**
 - Comment on 5 posts
 - Second open-source app: read the code first
 - JWT and OAuth: 2 labs
-- Weekly review
+- Weekly after-action review (AAR)
 
 ## 7 February to 13 February
 
-Goal of the week: **A Ramadan routine that holds**
+Objective of the week: **A Ramadan routine that holds**
 
 **Sunday, 7 February, Day 78**
 
@@ -414,11 +414,11 @@ Goal of the week: **A Ramadan routine that holds**
 - Comment on 3 posts
 - Write up what one week taught me
 - Insecure deserialization: 1 lab
-- Weekly review
+- Weekly after-action review (AAR)
 
 ## 14 February to 20 February
 
-Goal of the week: **Publish the Day 90 document**
+Objective of the week: **Publish the Day 90 document**
 
 **Sunday, 14 February, Day 85, Ramadan**
 
@@ -470,11 +470,11 @@ Goal of the week: **Publish the Day 90 document**
 - Comment on 3 posts
 - One easy Hack The Box machine
 - HTTP request smuggling: 1 lab
-- Weekly review
+- Weekly after-action review (AAR)
 
 ## 21 February to 27 February
 
-Goal of the week: **Go back to 10 people with something new**
+Objective of the week: **Go back to 10 people with something new**
 
 **Sunday, 21 February, Ramadan**
 
@@ -523,11 +523,11 @@ Goal of the week: **Go back to 10 people with something new**
 - Comment on 3 posts
 - Open-source app: write down what I found
 - Cache poisoning, cache deception, Host header: 1 lab
-- Weekly review
+- Weekly after-action review (AAR)
 
 ## 28 February to 6 March
 
-Goal of the week: **Close in on 203 labs**
+Objective of the week: **Close in on 203 labs**
 
 **Sunday, 28 February, Ramadan**
 
@@ -576,11 +576,11 @@ Goal of the week: **Close in on 203 labs**
 - Comment on 3 posts
 - Open-source app: follow up on the report
 - Prototype pollution, web LLM attacks, essential skills: 1 lab
-- Weekly review
+- Weekly after-action review (AAR)
 
 ## 7 March to 13 March
 
-Goal of the week: **Eid with my family**
+Objective of the week: **Eid with my family**
 
 **Sunday, 7 March, Ramadan**
 
@@ -610,18 +610,18 @@ Goal of the week: **Eid with my family**
 - Follow up on week-old applications
 - Labs still open: 2 labs
 
-**Thursday, 11 March, a day off**
+**Thursday, 11 March, stand down**
 
 - Post, personal: Eid Mubarak
 - Eid wishes to people I've worked with
 
-**Friday, 12 March, a day off**
+**Friday, 12 March, stand down**
 
-**Saturday, 13 March, a day off**
+**Saturday, 13 March, stand down**
 
 ## 14 March to 20 March
 
-Goal of the week: **Pass a practice exam**
+Objective of the week: **Pass a practice exam**
 
 **Sunday, 14 March**
 
@@ -675,11 +675,11 @@ Goal of the week: **Pass a practice exam**
 - Comment on 5 posts
 - Update my portfolio and CV
 - Weak spots from the practice exam: 2 labs
-- Weekly review
+- Weekly after-action review (AAR)
 
 ## 21 March to 27 March
 
-Goal of the week: **Sit the BSCP exam**
+Objective of the week: **Sit the BSCP exam**
 
 **Sunday, 21 March**
 
@@ -720,11 +720,11 @@ Goal of the week: **Sit the BSCP exam**
 - Comment on 5 posts
 - One Hack The Box machine, with a short report
 - CPTS, the first two modules
-- Weekly review
+- Weekly after-action review (AAR)
 
 ## 28 March to 31 March
 
-Goal of the week: **Write the 90-day report**
+Objective of the week: **Write the 90-day report**
 
 **Sunday, 28 March**
 
