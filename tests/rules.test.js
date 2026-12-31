@@ -63,6 +63,19 @@ test("a light day has three small jobs, keeps the streak, and comes once in seve
   assert.ok(canGoLight(record, "2027-01-12"));
 });
 
+test("light duty can be taken back until its first job is done", () => {
+  const now = time("2027-01-05T18:00:00"),
+    start = { ...EMPTY, started: START };
+  const light = apply(start, { op: "light" }, now).state,
+    back = apply(light, { op: "full" }, now);
+  assert.deepEqual(back.state, start);
+  assert.equal(back.message, "Day 45: Back to the full list");
+  assert.ok(canGoLight(back.state, "2027-01-05"));
+  const worked = apply(light, { op: "done", id: "2027-01-05:lpost" }, now).state;
+  assert.throws(() => apply(worked, { op: "full" }, now));
+  assert.throws(() => apply(start, { op: "full" }, now));
+});
+
 test("work finished before a day goes light keeps its points", () => {
   const now = time("2027-01-05T18:00:00");
   const record = apply({ ...EMPTY, started: "2027-01-05" }, { op: "done", id: "2027-01-05:post" }, now).state;
