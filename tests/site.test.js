@@ -42,7 +42,7 @@ test("every page preloads exactly the modules it needs", () => {
 
 test("every link inside the site leads somewhere", () => {
   for (const page of pages) {
-    for (const [, link] of read(site, page).matchAll(/(?:href|src)="(?:\.|\/track)\/([^"#]*)"/g)) {
+    for (const [, link] of read(site, page).matchAll(/(?:href|src)="(?:\.|\/SITREP)\/([^"#]*)"/g)) {
       assert.ok(
         ["", ".html"].some((end) => existsSync(join(site, (link || "index.html") + (link ? end : "")))),
         page + ": " + link
