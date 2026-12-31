@@ -250,7 +250,7 @@ function orders(ctx, list) {
         ? h(
             "ul",
             { class: "jobs" },
-            list.map((t) => job(t, ctx, { future: before, next: owner && t === first }))
+            list.map((t) => job(t, { ...ctx, mine: owner }, { future: before, next: owner && t === first }))
           )
         : h("p", { class: "muted", text: "No orders today. Stand down." }),
       owner && !before ? ownJob(act, key) : null
@@ -285,11 +285,7 @@ function objective({ s, state, owner, act }) {
     [
       h("p", { class: "statement" + (reached ? " reached" : ""), text: goal.title }),
       owner
-        ? button(
-            reached ? "Not reached after all" : "Reached it",
-            () => act({ op: reached ? "undo" : "done", id: goal.id }),
-            "small"
-          )
+        ? button(reached ? "Undo" : "Reached it", () => act({ op: reached ? "undo" : "done", id: goal.id }), "small")
         : null
     ],
     "objective"
