@@ -1,5 +1,5 @@
 // The words of the reminders and of the daily log, and the times they are due.
-import { at, dayKey, mode, planDay, challengeDay, deadline, label, nice, count, span } from "./dates.js";
+import { at, dayKey, mode, planDay, challengeDay, deadline, label, nice, count, reportNo, span } from "./dates.js";
 import { openToday, score, listOf, EMPTY } from "./engine.js";
 import { LABS_NEEDED } from "./plan/study.js";
 
@@ -21,7 +21,7 @@ export function compose(kind, state, now, url = "") {
   const { s, list, open, left, minutes } = openToday(state, now);
   const jobs = open.map((t) => "- " + t.title).join("\n");
   const owed = s.overdue.length
-    ? "Carried over: " +
+    ? "Overdue: " +
       s.overdue
         .slice(0, 3)
         .map((t) => t.title)
@@ -32,16 +32,16 @@ export function compose(kind, state, now, url = "") {
   let parts;
   if (kind === "morning") {
     parts = [
-      label(s.today) + ": " + count(list.length, "job") + ", about " + span(minutes),
+      "Orders for " + label(s.today) + ": " + count(list.length, "job") + ", about " + span(minutes),
       jobs,
       owed,
-      "The day closes at 10 PM. Streak: " + count(s.streak, "day") + "."
+      "Orders close at 2200. Charlie Mike: " + count(s.streak, "day") + "."
     ];
   } else if (!open.length) {
     if (kind === "last") return "";
-    parts = ["Today's list is done", "Streak: " + count(s.streak, "day") + ". The rest of the evening is yours."];
+    parts = ["All orders done", "Charlie Mike: " + count(s.streak, "day") + ". The rest of the evening is yours."];
   } else {
-    const tip = kind === "last" ? "Short on time? The post, the comments and the study keep the streak." : "";
+    const tip = kind === "last" ? "Short on time? The post, the comments and the study keep Charlie Mike." : "";
     parts = [
       span(Math.max(0, Math.round(left / 6e4))) +
         " left, " +
@@ -70,12 +70,12 @@ export function logOf(raw, day) {
     n = challengeDay(day);
   return (
     [
-      "# " + nice(day) + " " + day.slice(0, 4) + (n ? ", Day " + n + " of 90" : ""),
+      "# SITREP " + reportNo(day) + ", " + nice(day) + " " + day.slice(0, 4) + (n ? ", Day " + n + " of 90" : ""),
       finished.length + " of " + count(list.length, "job") + " done by 10 PM in Dhaka.",
       list
         .map((t) => "- [" + (done[t.id] ? "x" : " ") + "] " + (t.kind === "post" ? "Post: " : "") + t.title)
         .join("\n"),
-      "Streak: " + count(s.streak, "day") + ". Web security labs so far: " + s.labs + " of " + LABS_NEEDED + "."
+      "Charlie Mike: " + count(s.streak, "day") + ". Web security labs so far: " + s.labs + " of " + LABS_NEEDED + "."
     ].join("\n\n") + "\n"
   );
 }
