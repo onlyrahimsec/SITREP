@@ -14,8 +14,8 @@ A daily situation report. I'm Md Rahim Rahman, a penetration tester in Dhaka, an
 
 | Page | What is on it |
 |---|---|
-| [Orders](https://onlyrahimsec.github.io/SITREP/) | Today's list, the time left until 10 PM, and my service record |
-| [Campaign](https://onlyrahimsec.github.io/SITREP/campaign) | All 90 days on a calendar, including the ones that went badly |
+| [Orders](https://onlyrahimsec.github.io/SITREP/) | The board of all 90 days, today's list, the time left until 10 PM, and my service record |
+| [Campaign](https://onlyrahimsec.github.io/SITREP/campaign) | All 90 days on a map and on a calendar, including the ones that went badly |
 | [Dispatches](https://onlyrahimsec.github.io/SITREP/dispatches) | 66 planned LinkedIn posts, with a link once each one is out |
 | [Objectives](https://onlyrahimsec.github.io/SITREP/objectives) | Nine numbers to reach, the training plan (BSCP first, then CPTS) and one objective for each week |
 | [`log/`](log) | One report for each day, written once the day is closed |
@@ -69,6 +69,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no dependency, no s
 | `site/js/plan/` | The plan: posts, study, weekly objectives, and the function that turns them into a day's orders |
 | `site/js/engine.js` | The rules: points, penalties, Charlie Mike, armor plates, levels |
 | `site/js/ops.js` | Every change to the record as one small, checked operation |
+| `site/js/board.js` | The picture: one block for each day, as high as its work and lit as far as it got done |
 | `data/`, `log/` | The record, written by the site when I tick |
 | `scripts/`, `tests/` | Publishing, reminders and the tests |
 
