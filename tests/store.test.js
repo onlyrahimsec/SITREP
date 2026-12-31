@@ -25,7 +25,7 @@ test("a visitor reads the record and can't change it", async () => {
 
 test("the key is encrypted at rest, and only the right passphrase opens it", async () => {
   await key.seal(KEY, "correct horse");
-  assert.ok(!localStorage.getItem("track-key").includes("github_pat"));
+  assert.ok(!localStorage.getItem("ops-key").includes("github_pat"));
   key.lock();
   assert.equal(await key.unlock("wrong horse"), false);
   assert.equal(key.current(), null);
@@ -71,10 +71,10 @@ test("the log of a closed day is written once", async () => {
   await load();
   await settled();
   assert.ok(world.files.get("log/2027-01-05.md").text.includes("- [x] Post: Following up on an application"));
-  assert.deepEqual(world.commits, ["Log for Tuesday, 5 January 2027, Day 45 of 90"]);
+  assert.deepEqual(world.commits, ["SITREP 045: 1 of 9 jobs done by 10 PM in Dhaka"]);
   act({ op: "done", id: "2027-01-06:post" });
   await settled();
-  assert.equal(world.commits.filter((message) => message.startsWith("Log")).length, 1);
+  assert.equal(world.commits.filter((message) => message.startsWith("SITREP")).length, 1);
 });
 
 test("a key that no longer works locks the page and leaves it readable", async () => {
