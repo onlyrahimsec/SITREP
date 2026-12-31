@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Orders of the day | RahimSec SITREP</title>
+    <meta name="description" content="Today's jobs, the time left until 10 PM in Dhaka, and what got done so far. Every tick is a commit.">
+    <link rel="canonical" href="https://onlyrahimsec.github.io/SITREP/orders">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://onlyrahimsec.github.io/SITREP/orders">
+    <meta property="og:title" content="Orders of the day | RahimSec SITREP">
+    <meta property="og:description" content="Today's jobs, the time left until 10 PM in Dhaka, and what got done so far. Every tick is a commit.">
+    <meta property="og:image" content="https://onlyrahimsec.github.io/SITREP/brand/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The RahimSec padlock beside the word SITREP, a daily situation report">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#000000">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./brand/apple-touch-icon.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="preload" href="./fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="./fonts/space-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="./fonts/orbitron-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./app.css">
+    <link rel="modulepreload" href="./js/board.js">
+    <link rel="modulepreload" href="./js/dates.js">
+    <link rel="modulepreload" href="./js/dom.js">
+    <link rel="modulepreload" href="./js/engine.js">
+    <link rel="modulepreload" href="./js/key.js">
+    <link rel="modulepreload" href="./js/lines.js">
+    <link rel="modulepreload" href="./js/lock.js">
+    <link rel="modulepreload" href="./js/nudge.js">
+    <link rel="modulepreload" href="./js/ops.js">
+    <link rel="modulepreload" href="./js/plan/index.js">
+    <link rel="modulepreload" href="./js/plan/posts.js">
+    <link rel="modulepreload" href="./js/plan/study.js">
+    <link rel="modulepreload" href="./js/remind.js">
+    <link rel="modulepreload" href="./js/repo.js">
+    <link rel="modulepreload" href="./js/solid.js">
+    <link rel="modulepreload" href="./js/store.js">
+    <link rel="modulepreload" href="./js/title.js">
+    <link rel="modulepreload" href="./js/views/campaign.js">
+    <link rel="modulepreload" href="./js/views/dispatches.js">
+    <link rel="modulepreload" href="./js/views/home.js">
+    <link rel="modulepreload" href="./js/views/job.js">
+    <link rel="modulepreload" href="./js/views/objectives.js">
+    <link rel="modulepreload" href="./js/views/owner.js">
+    <link rel="modulepreload" href="./js/views/record.js">
+    <link rel="modulepreload" href="./js/views/today.js">
+    <script type="module" src="./js/main.js"></script>
+  </head>
+  <body data-page="today">
+    <a class="skip" href="#app">Skip to the content</a>
+    <header>
+      <div>
+        <a class="brand" href="./" aria-label="RahimSec SITREP, home"><img src="./brand/mark.svg" alt="" width="24" height="33"><span class="word">RAHIM<em>SEC</em></span> <span class="part">SITREP</span></a>
+        <nav aria-label="Pages">
+        <a href="./orders" aria-current="page">Orders</a>
+        <a href="./campaign">Campaign</a>
+        <a href="./dispatches">Dispatches</a>
+        <a href="./objectives">Objectives</a>
+        <a href="./rules">Rules</a>
+        </nav>
+        <p id="status"></p>
+      </div>
+    </header>
+    <main id="app" tabindex="-1">
+      <noscript><p class="lead">This page needs JavaScript. The same record is in the <a href="https://github.com/onlyrahimsec/SITREP">repository</a>.</p></noscript>
+    </main>
+    <footer>
+      <p>I tick these jobs myself, and every tick is a commit you can check. Names, companies and messages are never shown.</p>
+      <p class="row"><a href="https://github.com/onlyrahimsec/SITREP">Source</a><a href="https://www.linkedin.com/in/rahimsec">LinkedIn</a><a href="https://github.com/onlyrahimsec">GitHub</a><a href="./owner">Owner</a></p>
+    </footer>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
