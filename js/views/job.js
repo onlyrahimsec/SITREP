@@ -152,7 +152,18 @@ export function job(t, ctx, { late = 0, future = false, next = false } = {}) {
           h("span", { text: "+" + (late ? Math.round(t.xp * LATE) : t.xp) + " points" }),
           t.core && !late ? h("span", { class: "keep", text: "keeps Charlie Mike" }) : null
         ]
-      : h("span", { class: late ? "owed" : null, text: status(t, ctx, { late, future }) });
+      : [
+          h("span", { class: late ? "owed" : null, text: status(t, ctx, { late, future }) }),
+          done && ctx.mine
+            ? h("button", {
+                type: "button",
+                class: "undo",
+                text: "Undo",
+                "aria-label": "Undo: " + nameOf(t),
+                onclick: () => act({ op: "undo", id: t.id })
+              })
+            : null
+        ];
   const more = [pips, mine ? extras(t, ctx) : null].flat().filter(Boolean);
   return h(
     "li",

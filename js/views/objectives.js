@@ -36,7 +36,7 @@ const range = (from, to) =>
       ? Number(from.slice(8)) + " to " + nice(to, false)
       : nice(from, false) + " to " + nice(to, false);
 
-export function view({ s, state }) {
+export function view({ s, state, owner, act }) {
   const aim = ([what, start, now, target]) => {
     const value = now ?? start,
       part = Math.max(0, Math.min(1, (value - start) / (target - start || 1)));
@@ -60,7 +60,16 @@ export function view({ s, state }) {
       "li",
       { class: done ? "done" : now ? "now" : null },
       h("p", { class: "muted" }, nice(g.day, false), done ? ", reached" : s.today > g.day ? ", not reached" : ""),
-      h("p", { class: "topic", text: g.title })
+      h("p", { class: "topic", text: g.title }),
+      owner && addDays(saturday, -6) <= s.today
+        ? h("button", {
+            type: "button",
+            class: "undo",
+            text: done ? "Undo" : "Reached it",
+            "aria-label": (done ? "Undo: " : "Reached it: ") + g.title,
+            onclick: () => act({ op: done ? "undo" : "done", id: g.id })
+          })
+        : null
     );
   };
   return [

@@ -42,14 +42,21 @@ export const button = (text, onclick, look = "") =>
 export const link = (href, text, look = "") =>
   h("a", { href, class: look || null, text, rel: href.startsWith("http") ? "noopener" : null });
 
+// A line at the bottom of the page. With undo it stays longer and has a button.
 let timer = 0;
-export function toast(text, bad = false) {
-  const box = document.getElementById("toast");
-  box.textContent = curly(text);
-  box.className = bad ? "on bad" : "on";
+export function toast(text, bad = false, undo = null, time = 2800) {
+  const box = document.getElementById("toast"),
+    back = () => {
+      hush();
+      undo();
+    };
+  box.replaceChildren(h("span", { text }), undo ? h("button", { type: "button", text: "Undo", onclick: back }) : "");
+  box.className = "on" + (bad ? " bad" : "");
   clearTimeout(timer);
-  timer = setTimeout(() => {
-    box.className = "";
-  }, 2800);
+  timer = setTimeout(hush, time);
+}
+export function hush() {
+  clearTimeout(timer);
+  document.getElementById("toast").className = "";
 }
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

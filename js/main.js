@@ -1,28 +1,47 @@
 // Starts every page: loads the record, draws it, and keeps the clock running.
-import { h, toast, button } from "./dom.js";
-import { store, load, act as send, flush, listen } from "./store.js";
+import { h, toast, hush, button } from "./dom.js";
+import { PAUSE, store, load, act as send, flush, listen, undo } from "./store.js";
 import { current, isSealed } from "./key.js";
 import { score } from "./engine.js";
 import { nudge } from "./nudge.js";
 import { START, dayKey, count } from "./dates.js";
+import * as home from "./views/home.js";
 import * as today from "./views/today.js";
 import * as campaign from "./views/campaign.js";
 import * as dispatches from "./views/dispatches.js";
 import * as objectives from "./views/objectives.js";
 import * as owner from "./views/owner.js";
 
-const page = { today, campaign, dispatches, objectives, owner }[document.body.dataset.page]; // the rules are plain HTML
+const page = { home, today, campaign, dispatches, objectives, owner }[document.body.dataset.page]; // the rules are plain HTML
 const app = document.getElementById("app"),
   status = document.getElementById("status");
 let day = dayKey(Date.now());
 
-// A tick answers at once: the points it gave, or the new level.
+// Every change answers at once with what it did, and can be taken back for as long as it has not left.
+const SAID = {
+  undo: "Open again",
+  light: "Light duty",
+  full: "The full list is back",
+  own: "Job added",
+  drop: "Job removed",
+  link: "Link saved",
+  reach: "Numbers saved",
+  metrics: "Numbers saved",
+  labs: "Labs saved",
+  base: "Labs saved"
+};
 function act(op) {
   const before = score(store.state, Date.now());
   if (!send(op)) return false;
-  const after = score(store.state, Date.now());
-  if (after.level > before.level) toast("New level: " + after.levelName);
-  else if (after.xp > before.xp) toast("+" + (after.xp - before.xp) + " points");
+  const after = score(store.state, Date.now()),
+    points = after.xp - before.xp;
+  const text =
+    after.level > before.level
+      ? "New level: " + after.levelName
+      : points
+        ? (points > 0 ? "+" : "") + points + " points"
+        : SAID[op.op] || "Saved";
+  toast(text, false, () => toast(undo() ? "Taken back" : "It is already saved. Use Undo beside the job."), PAUSE);
   return true;
 }
 
@@ -58,9 +77,11 @@ function draw() {
     draw,
     reload: refresh
   });
-  app.replaceChildren(...[parts].flat(Infinity).filter(Boolean));
-  const el = focused && document.getElementById(focused);
-  if (el) el.focus({ preventScroll: true });
+  if (parts) {
+    app.replaceChildren(...[parts].flat(Infinity).filter(Boolean));
+    const el = focused && document.getElementById(focused);
+    if (el) el.focus({ preventScroll: true });
+  }
   clock();
 }
 
@@ -80,7 +101,7 @@ async function refresh() {
     await load();
   } catch {
     if (store.loaded) return;
-    if (page && page !== owner) {
+    if (page && page !== owner && page !== home) {
       const again = () => {
         app.replaceChildren();
         refresh();
@@ -103,14 +124,16 @@ listen(draw, (problem) =>
 );
 addEventListener("hashchange", draw);
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) flush(true);
-  else if (!store.waiting) refresh();
+  if (document.hidden) {
+    flush(true);
+    hush();
+  } else if (!store.waiting) refresh();
 });
 setInterval(clock, 1000);
 setInterval(() => {
   if (!document.hidden && !store.owner) refresh(); // visitors see new ticks without a reload
 }, 5 * 6e4);
-if (page === today) {
+if (page === today || page === home) {
   store.owner = Boolean(current());
   draw(); // the date and the board don't have to wait for the record
 }

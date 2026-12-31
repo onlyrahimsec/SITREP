@@ -146,7 +146,7 @@ export function view(ctx) {
         h(
           "ul",
           { class: "jobs" },
-          list.map((t) => job(t, { ...ctx, owner: ctx.owner && picked === s.today }, { future }))
+          list.map((t) => job(t, { ...ctx, mine: ctx.owner, owner: ctx.owner && picked === s.today }, { future }))
         )
       )
     )

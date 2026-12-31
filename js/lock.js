@@ -1,9 +1,8 @@
-// The RahimSec padlock as a solid object, seen from the same side as the board it stands on.
-// Its shackle rises as the day's jobs get done, and it opens when the last one is.
+// The RahimSec padlock as a solid object. Its shackle rises as the day's jobs get done, and it opens when the last one is.
 import { s, calm } from "./dom.js";
+import { ALONG, DOWN, UP, inOrder, lime, points, prism, white } from "./solid.js";
 
-// The outline of brand/mark.svg, strokes included, as points.
-const points = (text) => text.split(" ").map((pair) => pair.split(",").map(Number));
+// The outline of brand/mark.svg, strokes included.
 const SHACKLE = points(
   "67,411 68,417 71,422 80,426 175,426 181,425 186,422 189,417 190,410 191,310 193,283 198,264 204,246 212,228 222,211 236,192 253,175 272,160 292,148 314,139 336,132 359,128 383,128 406,130 428,134 450,142 470,152 489,164 507,179 523,196 536,214 546,231 553,248 559,266 563,285 565,311 566,412 567,417 570,422 575,425 581,426 679,426 686,420 689,413 689,311 686,266 676,223 665,194 652,167 636,140 618,116 596,93 574,73 549,55 523,39 495,26 466,16 437,9 406,5 376,4 345,5 315,10 286,17 258,27 231,40 206,55 182,73 160,93 139,115 121,139 106,164 93,188 83,214 76,240 70,266 67,307"
 );
@@ -20,21 +19,10 @@ const DEPTH = 78,
   WIDTH = 756,
   FOOT = 1024;
 
-// How far one step goes on the picture: along an edge of the board, down with that edge, and straight up.
-export const ALONG = Math.SQRT1_2,
-  DOWN = ALONG / 2,
-  UP = Math.sqrt(3) / 2;
-
-const paint = (color) => (light) => "rgb(" + color.map((c) => Math.round(c * light)).join(" ") + ")";
-export const lime = paint([175, 255, 0]),
-  white = paint([255, 255, 255]);
-export const face = (corners, props) =>
-  s("polygon", { points: corners.map(([x, y]) => x.toFixed(1) + "," + y.toFixed(1)).join(" "), ...props });
-
 // One pose of the lock: its foot stands at [x, y], size is the width of one logo unit. rise goes from 0 to 1, open too.
 function pose([x, y], size, rise, open) {
-  const back = [-ALONG * DEPTH * size, -DOWN * DEPTH * size]; // from its front to its back
-  const lift = -70 * rise - 80 * open,
+  const back = [-ALONG * DEPTH * size, -DOWN * DEPTH * size],
+    lift = -70 * rise - 80 * open,
     angle = (-9 * open * Math.PI) / 180;
   const swing = ([a, b]) => [
     82 + (a - 82) * Math.cos(angle) - (b - 411) * Math.sin(angle),
@@ -44,35 +32,13 @@ function pose([x, y], size, rise, open) {
     x + (a - WIDTH / 2) * ALONG * size - back[0] / 2,
     y - (a - WIDTH / 2) * DOWN * size + (b - FOOT) * UP * size - back[1] / 2
   ];
-  const sides = [],
-    fronts = [],
-    edges = []; // a black edge around it, so that it never melts into a lit block
-  for (const [shape, color] of [
-    [SHACKLE.map(swing), lime],
-    [LEFT, lime],
-    [RIGHT, lime],
-    [LETTER, white]
-  ]) {
-    const flat = shape.map(onto),
-      far = ([a, b]) => [a + back[0], b + back[1]];
-    for (const outline of [flat, flat.map((p) => [p[0] + back[0] / 2, p[1] + back[1] / 2]), flat.map(far)])
-      edges.push(face(outline, { class: "edge" }));
-    flat.forEach((from, i) => {
-      const next = (i + 1) % flat.length,
-        to = flat[next];
-      if ((from[1] - to[1]) * back[0] + (to[0] - from[0]) * back[1] <= 0) return; // this side faces away
-      const [dx, dy] = [shape[next][0] - shape[i][0], shape[next][1] - shape[i][1]],
-        length = Math.hypot(dx, dy) || 1;
-      const light = 0.3 + 0.42 * Math.max(0, -dx / length) + 0.12 * Math.max(0, dy / length), // lit from above
-        fill = color(light);
-      sides.push([
-        (from[0] + to[0]) * back[0] + (from[1] + to[1]) * back[1],
-        face([from, to, far(to), far(from)], { fill, stroke: fill })
-      ]);
-    });
-    fronts.push(face(flat, { fill: color(1), stroke: color(1) }));
-  }
-  return [...edges, ...sides.sort((a, b) => a[0] - b[0]).map(([, side]) => side), ...fronts];
+  const parts = [
+    prism([SHACKLE.map(swing)], lime, onto, back),
+    prism([LEFT], lime, onto, back),
+    prism([RIGHT], lime, onto, back),
+    prism([LETTER], white, onto, back)
+  ];
+  return [...parts.flatMap((p) => p.edges), ...inOrder(parts.flatMap((p) => p.sides)), ...parts.map((p) => p.front)];
 }
 
 // The lock and a way to move it: set(rise, open).

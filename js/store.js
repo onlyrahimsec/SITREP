@@ -1,6 +1,6 @@
 // Holds the record in the page. Visitors get a copy to read.
-// When I tick a job it shows at once. A few seconds later it goes to GitHub, one commit at a time, so that a slip I take
-// back at once never becomes a commit. Without internet the changes wait here.
+// When I tick a job it shows at once. Eight seconds later it goes to GitHub, one commit at a time. Until then Undo takes
+// it back without a trace. Without internet the changes wait here.
 import { apply } from "./ops.js";
 import { EMPTY } from "./engine.js";
 import { addDays, dayKey, deadline, END, START } from "./dates.js";
@@ -8,12 +8,15 @@ import { logOf } from "./remind.js";
 import * as repo from "./repo.js";
 import * as key from "./key.js";
 
-const WAITING = "ops-waiting",
-  PAUSE = 4000; // milliseconds
+const WAITING = "ops-waiting";
+export const PAUSE = 8000; // milliseconds
 let saved = { ...EMPTY },
   sha = null,
   state = { ...EMPTY },
   waiting = [],
+  sending = null, // the change that is on its way
+  newest = null, // the last change, and what was waiting before it
+  before = null,
   busy = false,
   timer = 0,
   tries = 0,
@@ -56,6 +59,7 @@ async function pull() {
 async function openAsOwner() {
   if (busy) return;
   waiting = JSON.parse(localStorage.getItem(WAITING) || "[]");
+  before = null;
   await pull();
   state = withWaiting(saved);
   if (!state.started && dayKey(Date.now()) >= START) act({ op: "start" });
@@ -88,36 +92,53 @@ export function act(op) {
     onproblem(e.message);
     return false;
   }
-  add({ ...op, at });
+  before = [...waiting];
+  newest = { ...op, at };
+  add(newest);
+  show();
+  return true;
+}
+
+// Takes the last change back, as long as it has not left.
+export function undo() {
+  if (!before) return false;
+  waiting = before;
+  before = null;
+  show();
+  return true;
+}
+
+function show() {
   state = withWaiting(saved);
   keep();
   onchange();
   later();
-  return true;
 }
 
 // Two changes to the same thing that have not left yet: a tick and its undo cancel out, a new number replaces the old one.
 const OPPOSITE = { done: "undo", undo: "done", light: "full", full: "light" },
   NUMBER = new Set(["count", "labs", "reach", "link", "base", "metrics"]);
 function add(op) {
-  const born = op.op === "drop" ? waiting.findIndex((w) => w.op === "own" && w.key === op.id) : -1;
-  if (born > (busy ? 0 : -1)) {
+  const mine = (w) => w !== sending;
+  if (op.op === "drop" && waiting.some((w) => mine(w) && w.op === "own" && w.key === op.id)) {
     waiting = waiting.filter((w) => w.key !== op.id && w.id !== op.id); // a job of my own that nobody has seen yet
     return;
   }
-  const i = waiting.findLastIndex((w) => w.id === op.id),
-    before = waiting[i];
-  if (before && !(busy && i === 0)) {
-    const opposite = before.op === OPPOSITE[op.op];
-    if (opposite || (before.op === op.op && NUMBER.has(op.op))) waiting.splice(i, 1);
-    if (opposite) return;
-  }
-  waiting.push(op);
+  const old = waiting.findLast((w) => w.id === op.id),
+    opposite = old && mine(old) && old.op === OPPOSITE[op.op];
+  if (opposite || (old && mine(old) && old.op === op.op && NUMBER.has(op.op)))
+    waiting = waiting.filter((w) => w !== old);
+  if (!opposite) waiting = [...waiting, op];
 }
 
 function later() {
   clearTimeout(timer);
   if (waiting.length) timer = setTimeout(flush, Math.max(0, waiting[0].at + PAUSE - Date.now()));
+}
+
+function sent() {
+  waiting = waiting.filter((w) => w !== sending);
+  keep();
 }
 
 // all: send what is waiting now, because the page may be closed any moment
@@ -126,13 +147,14 @@ export async function flush(all = false) {
   busy = true;
   try {
     while (waiting.length && (all === true || Date.now() - waiting[0].at >= PAUSE)) {
-      const { at, ...op } = waiting[0];
+      sending = waiting[0];
+      before = sending === newest ? null : before && before.filter((w) => w !== sending); // too late to take it back
+      const { at, ...op } = sending;
       let next = null;
       try {
         next = apply(saved, op, at);
       } catch {
-        waiting.shift(); // it no longer fits the record, for example a job removed on another device
-        keep();
+        sent(); // it no longer fits the record, for example a job removed on another device
         continue;
       }
       const same = JSON.stringify(next.state) === JSON.stringify(saved);
@@ -145,18 +167,19 @@ export async function flush(all = false) {
       }
       sha = version;
       saved = next.state;
-      waiting.shift();
-      keep();
+      sent();
       tries = 0;
       store.failed = false;
       state = withWaiting(saved);
       onchange();
     }
+    sending = null;
     if (!waiting.length) await writeLogs();
     busy = false;
     later();
   } catch (e) {
     busy = false;
+    sending = null;
     if (e.message === "key") {
       key.lock();
       store.owner = false;
