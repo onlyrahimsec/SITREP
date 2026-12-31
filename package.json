@@ -1,0 +1,13 @@
+{
+  "name": "track",
+  "private": true,
+  "type": "module",
+  "description": "My public 90-day plan and daily record as a penetration tester",
+  "license": "MIT",
+  "scripts": {
+    "dev": "node scripts/serve.js",
+    "plan": "node scripts/plan.js",
+    "test": "node --test tests/*.test.js",
+    "publish-site": "sh scripts/publish.sh"
+  }
+}
