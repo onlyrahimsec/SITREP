@@ -1,4 +1,4 @@
-/* RahimSec Track. Black, white and neon lime (#AFFF00). Orbitron for the wordmark, Poppins for titles and numbers,
+/* RahimSec SITREP. Black, white and neon lime (#AFFF00). Orbitron for the wordmark, Poppins for titles and numbers,
    Space Grotesk for text, all served from this site. Lime means done or here, amber means owed, red means almost too late. */
 @font-face {
   font-family: "Orbitron";
@@ -190,10 +190,12 @@ header > div {
   color: var(--lime);
 }
 .part {
+  font:
+    600 16px/1 "Orbitron",
+    sans-serif;
+  letter-spacing: 0.16em;
   border-left: 1px solid var(--edge);
-  padding-left: 10px;
-  color: var(--soft);
-  line-height: 1.1;
+  padding: 4px 0 4px 11px;
 }
 nav {
   display: flex;
@@ -223,6 +225,12 @@ nav a[aria-current] {
 }
 #status .bad {
   color: var(--amber);
+}
+.flame i {
+  font-style: normal;
+}
+.keep-together {
+  white-space: nowrap;
 }
 .flame::before {
   content: "";
@@ -1105,9 +1113,10 @@ summary {
   nav a {
     font-size: 15px;
   }
-  .word {
+  .word,
+  .part {
     font-size: 15px;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
   }
   #status {
     font-size: 14px;
@@ -1226,6 +1235,22 @@ summary {
     padding: 10px 12px 10px 0;
   }
 }
+@media (max-width: 430px) {
+  nav {
+    gap: 8px;
+  }
+  nav a {
+    font-size: 14.5px;
+  }
+  .word,
+  .part {
+    font-size: 14px;
+    letter-spacing: 0.07em;
+  }
+  .flame i {
+    display: none;
+  }
+}
 @media (max-width: 380px) {
   nav {
     gap: 8px;
@@ -1233,9 +1258,13 @@ summary {
   nav a {
     font-size: 14px;
   }
-  .word {
-    font-size: 14px;
-    letter-spacing: 0.08em;
+  .word,
+  .part {
+    font-size: 13.5px;
+    letter-spacing: 0.06em;
+  }
+  .flame i {
+    display: none;
   }
   #status {
     font-size: 13px;
