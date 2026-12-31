@@ -20,7 +20,11 @@
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="./brand/apple-touch-icon.png">
     <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="preload" href="./fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="./fonts/space-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="./fonts/orbitron-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="./app.css">
+    <link rel="modulepreload" href="./js/board.js">
     <link rel="modulepreload" href="./js/dates.js">
     <link rel="modulepreload" href="./js/dom.js">
     <link rel="modulepreload" href="./js/engine.js">
@@ -48,7 +52,7 @@
     <a class="skip" href="#app">Skip to the content</a>
     <header>
       <div>
-        <a class="brand" href="./" aria-label="RahimSec SITREP, first page"><img src="./brand/mark.svg" alt="" width="24" height="32"><span class="word">RAHIM<em>SEC</em></span><span class="part">SITREP</span></a>
+        <a class="brand" href="./" aria-label="RahimSec SITREP, first page"><img src="./brand/mark.svg" alt="" width="24" height="33"><span class="word">RAHIM<em>SEC</em></span> <span class="part">SITREP</span></a>
         <nav aria-label="Pages">
         <a href="./">Orders</a>
         <a href="./campaign">Campaign</a>
@@ -60,66 +64,96 @@
       </div>
     </header>
     <main id="app" tabindex="-1">
-      <h1>Rules of engagement</h1>
-      <p class="lead">I have 90 days and one mission: a full-time penetration testing role. This page explains the rules, the words, and what you can check yourself.</p>
-      <section>
-        <h2>The words</h2>
-        <table class="words">
-          <tbody>
-            <tr><th scope="row">SITREP</th><td>Situation report. This site is mine, every day.</td></tr>
-            <tr><th scope="row">Orders of the day</th><td>Today’s list of jobs.</td></tr>
-            <tr><th scope="row">Campaign</th><td>All 90 days on a calendar.</td></tr>
-            <tr><th scope="row">Dispatches</th><td>My LinkedIn posts.</td></tr>
-            <tr><th scope="row">Charlie Mike</th><td>“Continue mission”: how many days in a row I kept going.</td></tr>
-            <tr><th scope="row">Armor plate</th><td>Saves one missed day. Seven days in a row earn one.</td></tr>
-            <tr><th scope="row">AAR</th><td>After-action review, every Saturday: what worked, what didn’t.</td></tr>
-            <tr><th scope="row">D-Day</th><td>The day of the BSCP exam. D-10 is ten days before it.</td></tr>
-            <tr><th scope="row">2200 Foxtrot</th><td>10 PM in Dhaka. Foxtrot is the military letter for UTC+6.</td></tr>
-          </tbody>
-        </table>
+      <div class="head">
+        <h1>Rules of engagement</h1>
+        <p class="lead">I have 90 days and one mission: a full-time penetration testing role. This page explains the rules, the words, and what you can check yourself.</p>
+      </div>
+      <section class="band">
+        <div class="about">
+          <h2>The words</h2>
+        </div>
+        <div class="content">
+          <table class="words">
+            <tbody>
+              <tr><th scope="row">SITREP</th><td>Situation report. This site is mine, every day.</td></tr>
+              <tr><th scope="row">Orders of the day</th><td>Today’s list of jobs.</td></tr>
+              <tr><th scope="row">Campaign</th><td>All 90 days on a calendar.</td></tr>
+              <tr><th scope="row">Dispatches</th><td>My LinkedIn posts.</td></tr>
+              <tr><th scope="row">Charlie Mike</th><td>“Continue mission”: how many days in a row I kept going.</td></tr>
+              <tr><th scope="row">Armor plate</th><td>Saves one missed day. Seven days in a row earn one.</td></tr>
+              <tr><th scope="row">AAR</th><td>After-action review, every Saturday: what worked, what didn’t.</td></tr>
+              <tr><th scope="row">D-Day</th><td>The day of the BSCP exam. D-10 is ten days before it.</td></tr>
+              <tr><th scope="row">2200 Foxtrot</th><td>10 PM in Dhaka. Foxtrot is the military letter for UTC+6.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
-      <section>
-        <h2>Orders</h2>
-        <p>Every day has its own orders, planned before the 90 days began: a post, a few useful comments, real messages, applications on most weekdays, and study. The <a href="./campaign">campaign</a> shows all of it, including the days that went badly.</p>
-        <p>The day number is the count of Career Crackerz, the 90-day challenge I am in, which ends on 19 February. The campaign on this site runs from 1 January to 31 March 2027.</p>
-        <table class="points">
-          <thead><tr><th scope="col">Job</th><th scope="col">Points</th></tr></thead>
-          <tbody>
-            <tr><td>A LinkedIn post, short or long</td><td>25 to 50</td></tr>
-            <tr><td>Three or five useful comments</td><td>15 or 25</td></tr>
-            <tr><td>A message to a connection or a recruiter</td><td>15 or 20</td></tr>
-            <tr><td>A job application written for the role</td><td>35</td></tr>
-            <tr><td>The day’s labs or study</td><td>35</td></tr>
-            <tr><td>A machine, a write-up or open-source testing</td><td>35 or 45</td></tr>
-            <tr><td>The objective of the week</td><td>100</td></tr>
-          </tbody>
-        </table>
+      <section class="band">
+        <div class="about">
+          <h2>Orders</h2>
+        </div>
+        <div class="content">
+          <p>Every day has its own orders, planned before the 90 days began: a post, a few useful comments, real messages, applications on most weekdays, and study. The <a href="./campaign">campaign</a> shows all of it, including the days that went badly.</p>
+          <p>The day number is the count of Career Crackerz, the 90-day challenge I am in, which ends on 19 February. The campaign on this site runs from 1 January to 31 March 2027.</p>
+          <table class="points">
+            <thead><tr><th scope="col">Job</th><th scope="col">Points</th></tr></thead>
+            <tbody>
+              <tr><td>A LinkedIn post, short or long</td><td>25 to 50</td></tr>
+              <tr><td>Three or five useful comments</td><td>15 or 25</td></tr>
+              <tr><td>A message to a connection or a recruiter</td><td>15 or 20</td></tr>
+              <tr><td>A job application written for the role</td><td>35</td></tr>
+              <tr><td>The day’s labs or study</td><td>35</td></tr>
+              <tr><td>A machine, a write-up or open-source testing</td><td>35 or 45</td></tr>
+              <tr><td>The objective of the week</td><td>100</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
-      <section>
-        <h2>2200 Foxtrot</h2>
-        <p>Orders close at 10 PM in Dhaka, which is 16:00 UTC. A job done on time gives its full points. Later it gives half, and costs a fifth of its points for every night it was late. A missed job comes back for three days, a comment or an answer for one. After that it stays open for good, and you can see that too.</p>
+      <section class="band">
+        <div class="about">
+          <h2>2200 Foxtrot</h2>
+        </div>
+        <div class="content">
+          <p>Orders close at 10 PM in Dhaka, which is 16:00 UTC. A job done on time gives its full points. Later it gives half, and costs a fifth of its points for every night it was late. A missed job comes back for three days, a comment or an answer for one. After that it stays open for good, and you can see that too.</p>
+        </div>
       </section>
-      <section>
-        <h2>Charlie Mike</h2>
-        <p>A day counts when three jobs are done by 10 PM: the post, the comments and the study. Seven days in a row earn an armor plate, and a plate saves one missed day. Once in seven days I can take light duty with three small jobs. The campaign says so when I did.</p>
-        <p>In Ramadan the orders are shorter. Eid is a stand-down, and it neither helps nor breaks the run.</p>
+      <section class="band">
+        <div class="about">
+          <h2>Charlie Mike</h2>
+        </div>
+        <div class="content">
+          <p>A day counts when three jobs are done by 10 PM: the post, the comments and the study. Seven days in a row earn an armor plate, and a plate saves one missed day. Once in seven days I can take light duty with three small jobs. The campaign says so when I did.</p>
+          <p>In Ramadan the orders are shorter. Eid is a stand-down, and it neither helps nor breaks the run.</p>
+        </div>
       </section>
-      <section>
-        <h2>What you can check</h2>
-        <ul class="plain">
-          <li>Every tick is a <a href="https://github.com/onlyrahimsec/SITREP/commits/main">commit</a> with a time on it.</li>
-          <li>Every closed day has its report in the <a href="https://github.com/onlyrahimsec/SITREP/tree/main/log">log</a>.</li>
-          <li>Published posts are linked, so you can read them on LinkedIn.</li>
-        </ul>
-        <p>The ticks themselves are my own word.</p>
+      <section class="band">
+        <div class="about">
+          <h2>What you can check</h2>
+        </div>
+        <div class="content">
+          <ul class="plain">
+            <li>Every tick is a <a href="https://github.com/onlyrahimsec/SITREP/commits/main">commit</a> with a time on it.</li>
+            <li>Every closed day has its report in the <a href="https://github.com/onlyrahimsec/SITREP/tree/main/log">log</a>.</li>
+            <li>Published posts are linked, so you can read them on LinkedIn.</li>
+          </ul>
+          <p>The ticks themselves are my own word.</p>
+        </div>
       </section>
-      <section>
-        <h2>OPSEC</h2>
-        <p>Some things stay private: who I write to, where I apply, what was said, and anything about a client. The orders say “Message one recruiter” and never a name. Upcoming posts show a topic, not the text, because I write each one on the day.</p>
+      <section class="band">
+        <div class="about">
+          <h2>OPSEC</h2>
+        </div>
+        <div class="content">
+          <p>Some things stay private: who I write to, where I apply, what was said, and anything about a client. The orders say “Message one recruiter” and never a name. Upcoming posts show a topic, not the text, because I write each one on the day.</p>
+        </div>
       </section>
-      <section>
-        <h2>How it is built</h2>
-        <p>Plain HTML, CSS and JavaScript on GitHub Pages. No framework, no server, no cookies and no tracking. The record is one JSON file in the repository, and the code is open. If you want to run your own 90 days this way, take it.</p>
+      <section class="band">
+        <div class="about">
+          <h2>How it is built</h2>
+        </div>
+        <div class="content">
+          <p>Plain HTML, CSS and JavaScript on GitHub Pages. No framework, no server, no cookies and no tracking. The record is one JSON file in the repository, and the code is open. If you want to run your own 90 days this way, take it.</p>
+        </div>
       </section>
     </main>
     <footer>

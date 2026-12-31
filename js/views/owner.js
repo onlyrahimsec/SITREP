@@ -1,8 +1,13 @@
 // My own page: sign in on this device, and the few settings that visitors don't need.
-import { h, button, toast } from "../dom.js";
+import { h, button, link, toast } from "../dom.js";
 import { can, isOn, turn, show } from "../nudge.js";
 import * as key from "../key.js";
 import { canWrite } from "../repo.js";
+import { picture } from "../lock.js";
+
+// GitHub's own form, already filled in: the name, 120 days, and Contents to read and write.
+const NEW_KEY =
+  "https://github.com/settings/personal-access-tokens/new?name=SITREP&description=Lets+me+tick+my+daily+jobs+on+the+SITREP+site&expires_in=120&contents=write";
 
 const secret = (id, label, extra = {}) =>
   h(
@@ -45,11 +50,24 @@ function signIn({ reload }) {
       work
     ),
     h(
-      "ul",
-      { class: "plain" },
-      h("li", { text: "The key is for this repository only, with one permission: Contents, read and write." }),
-      h("li", {
-        text: "It is encrypted with the passphrase, stays in this browser, and is sent to api.github.com and nowhere else."
+      "section",
+      null,
+      h("h2", { text: "Where the key comes from" }),
+      h(
+        "ol",
+        { class: "steps" },
+        h(
+          "li",
+          null,
+          link(NEW_KEY, "Open GitHub's form"),
+          ". The name, 120 days and the one permission are filled in."
+        ),
+        h("li", { text: "Under Repository access choose Only select repositories, then SITREP." }),
+        h("li", { text: "Press Generate token, copy it, and paste it above." })
+      ),
+      h("p", {
+        class: "muted",
+        text: "The key can change this one repository and nothing else. It is encrypted with the passphrase, stays in this browser, and is sent to api.github.com only."
       })
     )
   ];
@@ -138,5 +156,10 @@ function settings({ state, act, draw, reload }) {
 }
 
 export function view(ctx) {
-  return [h("h1", { text: "Owner" }), ctx.owner ? settings(ctx) : key.isSealed() ? locked(ctx) : signIn(ctx)];
+  return h(
+    "div",
+    { class: "gate" },
+    h("div", null, h("h1", { text: "Owner" }), ctx.owner ? settings(ctx) : key.isSealed() ? locked(ctx) : signIn(ctx)),
+    h("figure", null, picture(ctx.owner))
+  );
 }

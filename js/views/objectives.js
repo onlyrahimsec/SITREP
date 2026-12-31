@@ -1,5 +1,5 @@
 // Where this is going: nine objectives, the training plan and one objective for each week.
-import { h } from "../dom.js";
+import { h, band } from "../dom.js";
 import { STUDY, CPTS, LABS_NEEDED } from "../plan/study.js";
 import { GOALS, goalOf } from "../plan/index.js";
 import { median } from "./dispatches.js";
@@ -37,17 +37,19 @@ const range = (from, to) =>
       : nice(from, false) + " to " + nice(to, false);
 
 export function view({ s, state }) {
-  const row = ([what, start, now, target]) => {
+  const aim = ([what, start, now, target]) => {
     const value = now ?? start,
       part = Math.max(0, Math.min(1, (value - start) / (target - start || 1)));
     return h(
-      "tr",
+      "li",
       null,
-      h("th", { scope: "row", text: what }),
-      h("td", { text: start }),
-      h("td", { class: "now", text: now ?? "not yet" }),
-      h("td", { text: target }),
-      h("td", null, h("div", { class: "bar" }, h("i", { style: { width: Math.round(part * 100) + "%" } })))
+      h("h3", { text: what }),
+      h("p", { class: "value" }, h("b", { text: value }), h("small", { text: "of " + target })),
+      h("div", { class: "bar" }, h("i", { style: { width: Math.round(part * 100) + "%" } })),
+      h("p", {
+        class: "muted",
+        text: now === null || now === undefined ? "Where I start. No new count yet." : "I started at " + start + "."
+      })
     );
   };
   const goal = (saturday) => {
@@ -57,40 +59,34 @@ export function view({ s, state }) {
     return h(
       "li",
       { class: done ? "done" : now ? "now" : null },
-      h("span", { class: "muted", text: nice(g.day, false) }),
-      h("b", { text: g.title }),
-      h("span", { class: "muted", text: done ? "Reached" : s.today > g.day ? "Not reached" : "" })
+      h("p", { class: "muted" }, nice(g.day, false), done ? ", reached" : s.today > g.day ? ", not reached" : ""),
+      h("p", { class: "topic", text: g.title })
     );
   };
   return [
-    h("div", { class: "head" }, h("h1", { text: "Objectives" })),
-    h("p", { class: "lead", text: "One mission: a full-time penetration testing role. Everything here serves it." }),
+    h(
+      "div",
+      { class: "head" },
+      h("h1", { text: "Objectives" }),
+      h("p", { class: "lead", text: "One mission: a full-time penetration testing role. Everything here serves it." })
+    ),
     h(
       "section",
       null,
       h("h2", { text: "Nine objectives for 31 March" }),
-      h(
-        "table",
-        null,
-        h(
-          "thead",
-          null,
-          h(
-            "tr",
-            null,
-            ["", "Start", "Now", "Target", ""].map((x) => h("th", { scope: "col", text: x }))
-          )
-        ),
-        h("tbody", null, targets(s, state).map(row))
-      )
+      h("ul", { class: "aims" }, targets(s, state).map(aim))
     ),
-    h(
-      "div",
-      { class: "two" },
-      h(
-        "section",
-        null,
-        h("h2", { text: "BSCP first, then CPTS" }),
+    band(
+      "BSCP first, then CPTS",
+      [
+        h("p", { class: "value" }, h("b", { text: s.labs }), h("small", { text: "of " + LABS_NEEDED + " labs" })),
+        h(
+          "div",
+          { class: "bar" },
+          h("i", { style: { width: Math.min(100, Math.round((s.labs / LABS_NEEDED) * 100)) + "%" } })
+        )
+      ],
+      [
         h("p", {
           text:
             "Burp Suite Certified Practitioner is web and API testing, the work I already do. Its " +
@@ -100,28 +96,22 @@ export function view({ s, state }) {
         h("p", {
           text: "Hack The Box CPTS covers more ground and takes about 340 hours, so it starts on 26 March. Until then four Hack The Box machines keep that side warm."
         }),
-        h("p", { text: "D-Day is 25 March. If I don't pass a practice exam first, the date moves." }),
-        h("p", { class: "big", text: s.labs + " of " + LABS_NEEDED + " labs" }),
-        h(
-          "div",
-          { class: "bar" },
-          h("i", { style: { width: Math.min(100, Math.round((s.labs / LABS_NEEDED) * 100)) + "%" } })
-        )
-      ),
+        h("p", { text: "D-Day is 25 March. If I don't pass a practice exam first, the date moves." })
+      ],
+      "prose"
+    ),
+    band(
+      "Training, week by week",
+      null,
       h(
-        "section",
-        null,
-        h("h2", { text: "Training, week by week" }),
-        h(
-          "ol",
-          { class: "study" },
-          STUDY.map(([from, to, topic]) =>
-            h(
-              "li",
-              { class: s.today > to ? "past" : s.today >= from ? "now" : null },
-              h("span", { class: "muted", text: range(from, to) }),
-              h("b", { text: topic })
-            )
+        "ol",
+        { class: "study" },
+        STUDY.map(([from, to, topic]) =>
+          h(
+            "li",
+            { class: s.today > to ? "past" : s.today >= from ? "now" : null },
+            h("span", { class: "muted", text: range(from, to) }),
+            h("span", { class: "topic", text: topic })
           )
         )
       )
