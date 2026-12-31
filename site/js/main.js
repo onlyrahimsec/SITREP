@@ -6,12 +6,12 @@ import { score } from "./engine.js";
 import { nudge } from "./nudge.js";
 import { START, dayKey, count } from "./dates.js";
 import * as today from "./views/today.js";
-import * as calendar from "./views/calendar.js";
-import * as posts from "./views/posts.js";
-import * as roadmap from "./views/roadmap.js";
+import * as campaign from "./views/campaign.js";
+import * as dispatches from "./views/dispatches.js";
+import * as objectives from "./views/objectives.js";
 import * as owner from "./views/owner.js";
 
-const page = { today, calendar, posts, roadmap, owner }[document.body.dataset.page]; // the rules are plain HTML
+const page = { today, campaign, dispatches, objectives, owner }[document.body.dataset.page]; // the rules are plain HTML
 const app = document.getElementById("app"),
   status = document.getElementById("status");
 let day = dayKey(Date.now());
@@ -37,7 +37,7 @@ function header(s) {
     ...[
       saving,
       unlock,
-      s.streak ? h("span", { class: "flame", text: count(s.streak, "day") + " in a row" }) : null
+      s.streak ? h("span", { class: "flame" }, count(s.streak, "day"), h("i", { text: " in a row" })) : null
     ].filter(Boolean)
   );
 }
