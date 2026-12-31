@@ -38,9 +38,12 @@
     <link rel="modulepreload" href="./js/plan/study.js">
     <link rel="modulepreload" href="./js/remind.js">
     <link rel="modulepreload" href="./js/repo.js">
+    <link rel="modulepreload" href="./js/solid.js">
     <link rel="modulepreload" href="./js/store.js">
+    <link rel="modulepreload" href="./js/title.js">
     <link rel="modulepreload" href="./js/views/campaign.js">
     <link rel="modulepreload" href="./js/views/dispatches.js">
+    <link rel="modulepreload" href="./js/views/home.js">
     <link rel="modulepreload" href="./js/views/job.js">
     <link rel="modulepreload" href="./js/views/objectives.js">
     <link rel="modulepreload" href="./js/views/owner.js">
@@ -48,13 +51,13 @@
     <link rel="modulepreload" href="./js/views/today.js">
     <script type="module" src="./js/main.js"></script>
   </head>
-  <body data-page="today">
+  <body data-page="home">
     <a class="skip" href="#app">Skip to the content</a>
     <header>
       <div>
-        <a class="brand" href="./" aria-label="RahimSec SITREP, first page"><img src="./brand/mark.svg" alt="" width="24" height="33"><span class="word">RAHIM<em>SEC</em></span> <span class="part">SITREP</span></a>
+        <a class="brand" href="./" aria-label="RahimSec SITREP, home" aria-current="page"><img src="./brand/mark.svg" alt="" width="24" height="33"><span class="word">RAHIM<em>SEC</em></span> <span class="part">SITREP</span></a>
         <nav aria-label="Pages">
-        <a href="./" aria-current="page">Orders</a>
+        <a href="./orders">Orders</a>
         <a href="./campaign">Campaign</a>
         <a href="./dispatches">Dispatches</a>
         <a href="./objectives">Objectives</a>
@@ -64,7 +67,68 @@
       </div>
     </header>
     <main id="app" tabindex="-1">
-      <noscript><p class="lead">This page needs JavaScript. The same record is in the <a href="https://github.com/onlyrahimsec/SITREP">repository</a>.</p></noscript>
+      <section class="hero opening">
+        <div class="scene"></div>
+        <div class="copy">
+          <h1><span>90 days.</span> <span>One mission.</span></h1>
+          <p class="lead">I’m Md Rahim Rahman, a penetration tester in Dhaka. From 1 January to 31 March 2027 I’m working toward a full-time role, and this is my situation report, every day.</p>
+          <p class="row"><a class="btn lime" href="./orders">Today’s orders</a><a class="btn" href="#briefing">Read the briefing</a></p>
+          <p class="muted" id="now">&nbsp;</p>
+        </div>
+      </section>
+      <section class="briefing" id="briefing">
+        <div>
+          <h2>The briefing</h2>
+          <ol class="steps-of-briefing">
+            <li class="step" data-show="all">
+              <h3>Why I built this</h3>
+              <p>In November I joined Career Crackerz, a 90-day challenge, to land a full-time penetration testing role. A plan that only I can see is easy to skip. So I wrote a list for every day before it began, and put all of it where anyone can look.</p>
+              <p>SITREP is military for situation report. I like those games, so the site talks like a briefing.</p>
+            </li>
+            <li class="step" data-show="m1">
+              <h3>January: labs and proof</h3>
+              <p>Every day has a LinkedIn post, useful comments and study. The study is PortSwigger’s Web Security Academy, one topic after the other, from access control to command injection. Saturdays go to a Hack The Box machine or an open-source app in my own lab.</p>
+              <ul class="facts-line"><li>31 posts</li><li>91 labs</li></ul>
+            </li>
+            <li class="step" data-show="m2">
+              <h3>February: Day 90 and Ramadan</h3>
+              <p>Day 90 of the challenge is 19 February. Ramadan should begin around the 9th, so the orders get shorter. The labs and the applications go on.</p>
+              <ul class="facts-line"><li>23 posts</li><li>52 labs</li></ul>
+            </li>
+            <li class="step" data-show="m3">
+              <h3>March: D-Day</h3>
+              <p>Two practice exams, three days off for Eid, and on 25 March the Burp Suite Certified Practitioner exam. If I don’t pass a practice exam first, the date moves. After it comes Hack The Box CPTS.</p>
+              <ul class="facts-line"><li>12 posts</li><li>33 labs</li></ul>
+            </li>
+            <li class="step" data-show="week">
+              <h3>The rules</h3>
+              <p>Orders close at 10 PM in Dhaka. A missed job comes back the next day and costs points every night. A day counts when the post, the comments and the study are done in time. Days in a row are called Charlie Mike, “continue mission”.</p>
+              <p><a href="./rules">All the rules</a></p>
+            </li>
+            <li class="step" data-show="all">
+              <h3>What you can check</h3>
+              <p>Every tick is a commit with a time on it. Every closed day gets a report, and the days I miss stay on the board. Who I write to, where I apply and anything about a client stay private.</p>
+              <p><a href="https://github.com/onlyrahimsec/SITREP/commits/main">See every commit</a></p>
+            </li>
+          </ol>
+        </div>
+        <div class="briefing-map" data-show="all"></div>
+      </section>
+      <section>
+        <h2>Where to go from here</h2>
+        <ul class="doors">
+          <li><a href="./orders"><b>Orders</b><span>Today’s jobs, and the time left</span><span class="figure" id="door-orders"></span></a></li>
+          <li><a href="./campaign"><b>Campaign</b><span>All 90 days on a map and a calendar</span><span class="figure" id="door-campaign"></span></a></li>
+          <li><a href="./dispatches"><b>Dispatches</b><span>My LinkedIn posts, planned and published</span><span class="figure" id="door-dispatches"></span></a></li>
+          <li><a href="./objectives"><b>Objectives</b><span>Nine numbers to reach by 31 March</span><span class="figure" id="door-objectives"></span></a></li>
+          <li><a href="./rules"><b>Rules</b><span>Points, penalties and what the words mean</span><span class="figure"></span></a></li>
+        </ul>
+      </section>
+      <section class="contact">
+        <p class="statement">Hiring a penetration tester?</p>
+        <p class="lead">I’m looking for a full-time role in web, API or cloud security testing: remote, hybrid or on-site.</p>
+        <p class="row"><a class="btn lime" href="https://www.linkedin.com/in/rahimsec">Find me on LinkedIn</a></p>
+      </section>
     </main>
     <footer>
       <p>I tick these jobs myself, and every tick is a commit you can check. Names, companies and messages are never shown.</p>
