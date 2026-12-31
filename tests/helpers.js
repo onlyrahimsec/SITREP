@@ -43,7 +43,7 @@ export function github(record = {}) {
   const reply = (body, status = 200) => new Response(JSON.stringify(body), { status });
   globalThis.fetch = async (address, init = {}) => {
     const url = new URL(address),
-      path = url.pathname.replace("/repos/onlyrahimsec/track", "").replace("/contents/", "");
+      path = url.pathname.replace("/repos/onlyrahimsec/SITREP", "").replace("/contents/", "");
     if (world.status < 0) throw new TypeError("no network");
     if (url.host === "raw.githubusercontent.com") return new Response(files.get("data/state.json").text);
     if (world.status) return reply({}, world.status);
