@@ -1,8 +1,8 @@
 // My GitHub key, sealed on my own device.
 // At rest it is encrypted with a passphrase (PBKDF2, then AES-GCM). Once opened, it lives in this tab only.
 // It is a fine-grained key that can change the contents of this one public repository and nothing else.
-const SEALED = "track-key",
-  OPEN = "track-open",
+const SEALED = "ops-key",
+  OPEN = "ops-open",
   ROUNDS = 600000;
 const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 const text = (buffer) => btoa(String.fromCharCode(...new Uint8Array(buffer)));
