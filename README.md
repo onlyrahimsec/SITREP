@@ -1,40 +1,55 @@
 <p align="center">
-  <a href="https://onlyrahimsec.github.io/track/"><img src="site/brand/og.png" alt="Track me, day by day: 90 days toward a full-time penetration testing role, in public" width="760"></a>
+  <a href="https://onlyrahimsec.github.io/SITREP/"><img src="site/brand/og.png" alt="SITREP, a daily situation report: 90 days toward a full-time penetration testing role" width="760"></a>
 </p>
 
-# Track
+# SITREP
 
-I'm Md Rahim Rahman, a penetration tester in Dhaka. From 1 January to 31 March 2027 I'm working toward a full-time role in public. This repository holds the plan, the record of what I did each day, and the site that shows both.
+A daily situation report. I'm Md Rahim Rahman, a penetration tester in Dhaka, and from 1 January to 31 March 2027 I'm working toward a full-time role in public. This repository holds the plan, the record of what I did each day, and the site that shows both.
 
-**Follow along: [onlyrahimsec.github.io/track](https://onlyrahimsec.github.io/track/)**
+**Track me here: [onlyrahimsec.github.io/SITREP](https://onlyrahimsec.github.io/SITREP/)**
 
-[![Tests](https://github.com/onlyrahimsec/track/actions/workflows/test.yml/badge.svg)](https://github.com/onlyrahimsec/track/actions/workflows/test.yml)
+[![Tests](https://github.com/onlyrahimsec/SITREP/actions/workflows/test.yml/badge.svg)](https://github.com/onlyrahimsec/SITREP/actions/workflows/test.yml)
 
 ## What you can see
 
 | Page | What is on it |
 |---|---|
-| [Today](https://onlyrahimsec.github.io/track/) | Today's list, the time left until 10 PM, and the record so far |
-| [Calendar](https://onlyrahimsec.github.io/track/calendar) | All 90 days, including the ones that went badly |
-| [Posts](https://onlyrahimsec.github.io/track/posts) | 66 planned LinkedIn posts, with a link once each one is out |
-| [Roadmap](https://onlyrahimsec.github.io/track/roadmap) | Nine targets, the study plan (BSCP first, then CPTS) and a goal for each week |
-| [`log/`](log) | One page for each day, written once the day is closed |
+| [Orders](https://onlyrahimsec.github.io/SITREP/) | Today's list, the time left until 10 PM, and my service record |
+| [Campaign](https://onlyrahimsec.github.io/SITREP/campaign) | All 90 days on a calendar, including the ones that went badly |
+| [Dispatches](https://onlyrahimsec.github.io/SITREP/dispatches) | 66 planned LinkedIn posts, with a link once each one is out |
+| [Objectives](https://onlyrahimsec.github.io/SITREP/objectives) | Nine numbers to reach, the training plan (BSCP first, then CPTS) and one objective for each week |
+| [`log/`](log) | One report for each day, written once the day is closed |
 | [`docs/PLAN.md`](docs/PLAN.md) | The whole plan as one page |
 
-Every tick is a [commit](https://github.com/onlyrahimsec/track/commits/main) with a time on it.
+Every tick is a [commit](https://github.com/onlyrahimsec/SITREP/commits/main) with a time on it.
 
-## The rules
+## The words
 
-- The day closes at 10 PM in Dhaka (16:00 UTC). On time, a job gives its full points. Later it gives half, and costs a fifth of its points for every night it was late.
+I like military games, so the site talks like a briefing. In plain English:
+
+| Word | What it means here |
+|---|---|
+| SITREP | Situation report: what is done, what is not, what comes next |
+| Orders of the day | Today's list of jobs |
+| Charlie Mike | "Continue mission": how many days in a row I kept going |
+| Armor plate | Saves one missed day. Seven days in a row earn one |
+| AAR | After-action review, every Saturday |
+| D-Day | The day of the BSCP exam, planned for 25 March |
+| 2200 Foxtrot | 10 PM in Dhaka. Foxtrot is the military letter for UTC+6 |
+| OPSEC | What stays private |
+
+## Rules of engagement
+
+- Orders close at 10 PM in Dhaka (16:00 UTC). On time, a job gives its full points. Later it gives half, and costs a fifth of its points for every night it was late.
 - A missed job comes back for three days, a comment or an answer for one.
-- The streak needs three jobs a day: the post, the comments and the study. Seven days in a row earn a shield, and a shield saves one missed day.
-- Once in seven days I can take a light day with three small jobs. Eid is off.
+- Charlie Mike needs three jobs a day: the post, the comments and the study.
+- Once in seven days I can take light duty with three small jobs. Eid is a stand-down.
 
-The [rules page](https://onlyrahimsec.github.io/track/rules) has the details.
+The [rules page](https://onlyrahimsec.github.io/SITREP/rules) has the details.
 
-## What stays private
+## OPSEC
 
-Who I write to, where I apply, what was said, and anything about a client. The list says "Message one recruiter" and never a name. The posts show a topic and not the text, because I write each one on the day.
+Who I write to, where I apply, what was said, and anything about a client stay private. The orders say "Message one recruiter" and never a name. The dispatches show a topic and not the text, because I write each one on the day.
 
 ## How it works
 
@@ -51,8 +66,8 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no dependency, no s
 | Path | What is in it |
 |---|---|
 | `site/` | The published site |
-| `site/js/plan/` | The plan: posts, study, weekly goals, and the function that turns them into a day's list |
-| `site/js/engine.js` | The rules: points, penalties, streak, shields, levels |
+| `site/js/plan/` | The plan: posts, study, weekly objectives, and the function that turns them into a day's orders |
+| `site/js/engine.js` | The rules: points, penalties, Charlie Mike, armor plates, levels |
 | `site/js/ops.js` | Every change to the record as one small, checked operation |
 | `data/`, `log/` | The record, written by the site when I tick |
 | `scripts/`, `tests/` | Publishing, reminders and the tests |
@@ -70,12 +85,12 @@ Found a problem? Please tell me privately on [LinkedIn](https://www.linkedin.com
 
 1. Fork this repository and empty `data/state.json` (write `{}`) and `log/`.
 2. Put your own plan into `site/js/plan/` and your dates into `site/js/dates.js`.
-3. Change the name and the repository address in `site/js/repo.js`, the pages in `site/` and `scripts/remind.js`.
+3. Change the name and the repository address in `site/js/repo.js`, the pages in `site/`, `scripts/serve.js` and `scripts/remind.js`.
 4. Run `npm test`, then `npm run publish-site`, and turn on GitHub Pages for the `gh-pages` branch.
 5. Create a fine-grained key for your repository (Contents, read and write) and sign in on `/owner`.
 
 ```
-npm run dev            # the site on http://localhost:8080/track/
+npm run dev            # the site on http://localhost:8080/SITREP/
 npm test               # the plan, the rules, saving, and the pages
 npm run plan           # writes docs/PLAN.md after a change to the plan
 npm run publish-site   # puts site/ on the gh-pages branch
