@@ -2,7 +2,7 @@
 // apply() checks it and returns the new record with the commit message, or throws.
 import { dayKey, label, END } from "./dates.js";
 import { tasksFor, goalOf } from "./plan/index.js";
-import { EMPTY, LIGHT, canGoLight } from "./engine.js";
+import { EMPTY, LIGHT, canGoFull, canGoLight } from "./engine.js";
 
 const DAY = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const OWN = /^own-[a-z0-9]{8}$/;
@@ -93,6 +93,10 @@ export function apply(raw, op, now) {
       if (!canGoLight(s, today)) throw new Error("once in seven days");
       s.light[today] = at;
       return saved(label(today) + ": Light duty");
+    case "full": // light duty taken back, as long as none of its small jobs is done
+      if (!canGoFull(s, today)) throw new Error("too late");
+      delete s.light[today];
+      return saved(label(today) + ": Back to the full list");
     case "own": {
       const title = clean(op.title, 100);
       const taken = s.own.some((t) => t.id === op.key);

@@ -6,7 +6,7 @@ import { job } from "./job.js";
 import { record, latest } from "./record.js";
 import { lineOf } from "../lines.js";
 import { HOME } from "../repo.js";
-import { listOf, canGoLight } from "../engine.js";
+import { listOf, canGoFull, canGoLight } from "../engine.js";
 import { tasksFor, goalOf } from "../plan/index.js";
 import {
   START,
@@ -210,22 +210,30 @@ function orders(ctx, list) {
         "debt"
       )
     : null;
-  const light = owner && s.begun && canGoLight(state, key) && !rest && key <= END,
-    [line, source] = lineOf(planDay(key));
+  const choice = (text, action, op) =>
+    h(
+      "div",
+      { class: "light" },
+      h("p", { class: "muted", text }),
+      button(action, () => act({ op }), "small")
+    );
+  const [line, source] = lineOf(planDay(key));
   const note = owner
     ? [
         before ? null : h("blockquote", null, h("p", { text: line }), h("footer", { class: "muted", text: source })),
-        light
-          ? h(
-              "div",
-              { class: "light" },
-              h("p", {
-                class: "muted",
-                text: "Low on energy? Once in seven days the orders can shrink to three small jobs. Charlie Mike stays."
-              }),
-              button("Switch to light duty", () => act({ op: "light" }), "small")
+        canGoFull(state, key)
+          ? choice(
+              "Light duty: three small jobs today. Until the first one is done you can still change your mind.",
+              "Back to the full list",
+              "full"
             )
-          : null
+          : s.begun && canGoLight(state, key) && !rest
+            ? choice(
+                "Low on energy? Once in seven days the orders can shrink to three small jobs. Charlie Mike stays.",
+                "Switch to light duty",
+                "light"
+              )
+            : null
       ]
     : [
         h("p", {
