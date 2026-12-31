@@ -1,6 +1,6 @@
 // Starts every page: loads the record, draws it, and keeps the clock running.
 import { h, toast, button } from "./dom.js";
-import { store, load, act as send, listen } from "./store.js";
+import { store, load, act as send, flush, listen } from "./store.js";
 import { current, isSealed } from "./key.js";
 import { score } from "./engine.js";
 import { nudge } from "./nudge.js";
@@ -103,7 +103,8 @@ listen(draw, (problem) =>
 );
 addEventListener("hashchange", draw);
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !store.waiting) refresh();
+  if (document.hidden) flush(true);
+  else if (!store.waiting) refresh();
 });
 setInterval(clock, 1000);
 setInterval(() => {
