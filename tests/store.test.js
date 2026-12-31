@@ -4,13 +4,13 @@ import { browser, github, KEY, time } from "./helpers.js";
 
 browser();
 const key = await import("../site/js/key.js");
-const { store, load, act, flush, listen } = await import("../site/js/store.js");
+const { PAUSE, store, load, act, flush, listen, undo } = await import("../site/js/store.js");
 const settled = async () => {
   for (let i = 0; i < 60; i++) await new Promise((next) => setImmediate(next));
 };
 // a change leaves a few seconds after the click
 const sent = async () => {
-  mock.timers.tick(4000);
+  mock.timers.tick(PAUSE);
   await settled();
 };
 const problems = [];
@@ -74,6 +74,33 @@ test("a slip taken back at once is no commit, and three clicks on a counter are 
   for (const n of [1, 2, 3]) act({ op: "count", id: "2027-01-05:comment", n });
   await sent();
   assert.deepEqual(world.commits, ["Day 45: Comment on 5 posts, 3 of 5"]);
+});
+
+test("undo takes the last change back until it has left", async () => {
+  const world = github({ started: "2027-01-05", count: { "2027-01-05:comment": 1 } });
+  await load();
+  await settled();
+  act({ op: "done", id: "2027-01-05:post" });
+  mock.timers.tick(PAUSE / 2);
+  act({ op: "count", id: "2027-01-05:comment", n: 2 });
+  act({ op: "count", id: "2027-01-05:comment", n: 4 });
+  assert.ok(undo()); // the four, not the two and not the post
+  assert.equal(store.state.count["2027-01-05:comment"], 2);
+  assert.ok(!undo()); // one step only
+  mock.timers.tick(PAUSE / 2);
+  await settled();
+  assert.deepEqual(world.commits, ["Day 45: Post, Following up on an application"]);
+  await sent();
+  assert.deepEqual(world.commits.slice(1), ["Day 45: Comment on 5 posts, 2 of 5"]);
+
+  act({ op: "undo", id: "2027-01-05:post" }); // later the job itself is opened again, with a commit of its own
+  act({ op: "done", id: "2027-01-05:site" });
+  await sent();
+  assert.ok(!undo());
+  assert.deepEqual(world.commits.slice(2), [
+    "Day 45: Reopen, Post, Following up on an application",
+    "Day 45: Daily update for Career Crackerz"
+  ]);
 });
 
 test("closing the page sends what is still waiting", async () => {
