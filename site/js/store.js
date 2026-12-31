@@ -7,7 +7,7 @@ import { logOf } from "./remind.js";
 import * as repo from "./repo.js";
 import * as key from "./key.js";
 
-const WAITING = "track-waiting";
+const WAITING = "ops-waiting";
 let saved = { ...EMPTY },
   sha = null,
   state = { ...EMPTY },
@@ -140,7 +140,12 @@ async function flush() {
   }
 }
 
-// Every closed day gets its page in log/, written once, the next time I open the site.
+// "SITREP 041: 5 of 5 jobs done by 10 PM in Dhaka"
+const reportTitle = (text) => {
+  const [title, , result] = text.split("\n");
+  return title.slice(2).split(",")[0] + ": " + result.replace(/\.$/, "");
+};
+// Every closed day gets its report in log/, written once, the next time I open the site.
 async function writeLogs() {
   const now = Date.now(),
     today = dayKey(now),
@@ -149,8 +154,7 @@ async function writeLogs() {
   const there = new Set(await repo.filesIn(key.current(), "log"));
   for (let day = saved.started > START ? saved.started : START; day <= last && day <= END; day = addDays(day, 1)) {
     const text = there.has(day + ".md") ? "" : logOf(saved, day);
-    if (text)
-      await repo.write(key.current(), "log/" + day + ".md", text, null, "Log for " + text.slice(2, text.indexOf("\n")));
+    if (text) await repo.write(key.current(), "log/" + day + ".md", text, null, reportTitle(text));
   }
   logsDone = last;
 }
