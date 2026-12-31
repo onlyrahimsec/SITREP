@@ -1278,18 +1278,15 @@ td {
     opacity: 0;
   }
 }
-.enter .on {
-  animation: light 0.25s linear backwards;
-}
-.enter .marker {
+.lights .on {
   animation: light 0.25s linear backwards;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .enter .on {
+  .lights .on {
     animation: light 0.45s var(--ease) var(--d) backwards;
   }
-  .enter .marker {
-    animation: land 0.9s var(--ease) 0.2s backwards;
+  .landing .marker {
+    animation: land 0.9s var(--ease) calc(200ms - var(--since)) backwards;
   }
   .spark {
     animation: fly 1.1s var(--ease) var(--d) both;
