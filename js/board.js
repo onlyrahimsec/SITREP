@@ -29,7 +29,9 @@ export const order = (days) => {
 };
 
 // The first page stands close to today. With whole, the picture holds all fourteen weeks.
-export function board({ state, days, today, part, open, enter, whole = false }) {
+// lights: the days light up one after the other. since: how long ago the lock began to land, or null once it stands.
+export const LANDING = 1100; // milliseconds
+export function board({ state, days, today, part, open, lights, since, whole = false }) {
   const now = today < START ? START : today > END ? END : today,
     [week, column] = tile(now),
     middle = whole ? [7, 3.5] : [week + 0.5, 3.5 + (column - 3) * FOLLOW];
@@ -81,7 +83,7 @@ export function board({ state, days, today, part, open, enter, whole = false }) 
       share > 0 &&
         s(
           "g",
-          { class: "on", style: enter && { "--d": Math.round((worked.indexOf(day) / worked.length) * 800) + "ms" } },
+          { class: "on", style: lights && { "--d": Math.round((worked.indexOf(day) / worked.length) * 800) + "ms" } },
           face(litLeft, { fill: lime(0.44 * light), stroke: lime(0.6 * light) }),
           face(litRight, { fill: lime(0.26 * light), stroke: lime(0.46 * light) }),
           share >= 1 && face(top(at, up), { class: "top", fill: lime(light), stroke: "#000" })
@@ -112,7 +114,8 @@ export function board({ state, days, today, part, open, enter, whole = false }) 
     el: s(
       "svg",
       {
-        class: "board" + (enter ? " enter" : ""),
+        class: "board" + (lights ? " lights" : "") + (since === null ? "" : " landing"),
+        style: since !== null && { "--since": Math.round(since) + "ms" },
         viewBox: frame.join(" "),
         preserveAspectRatio: "xMaxYMid meet",
         "aria-hidden": "true" // the numbers and the calendar say the same in words
