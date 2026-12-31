@@ -1,7 +1,7 @@
 // Starts every page: loads the record, draws it, and keeps the clock running.
 import { h, toast, button } from "./dom.js";
 import { store, load, act as send, listen } from "./store.js";
-import { isSealed } from "./key.js";
+import { current, isSealed } from "./key.js";
 import { score } from "./engine.js";
 import { nudge } from "./nudge.js";
 import { START, dayKey, count } from "./dates.js";
@@ -48,8 +48,17 @@ function draw() {
   header(s);
   if (!page) return;
   const focused = document.activeElement && document.activeElement.id;
-  const parts = page.view({ s, now, state: store.state, owner: store.owner, act, draw, reload: refresh });
-  app.replaceChildren(...parts.flat(Infinity).filter(Boolean));
+  const parts = page.view({
+    s,
+    now,
+    state: store.state,
+    loaded: store.loaded,
+    owner: store.owner,
+    act,
+    draw,
+    reload: refresh
+  });
+  app.replaceChildren(...[parts].flat(Infinity).filter(Boolean));
   const el = focused && document.getElementById(focused);
   if (el) el.focus({ preventScroll: true });
   clock();
@@ -63,7 +72,7 @@ function clock() {
     return;
   }
   if (page === today) today.tick(now, day);
-  if (store.owner && day >= START) nudge(store.state, now);
+  if (store.owner && store.loaded && day >= START) nudge(store.state, now);
 }
 
 async function refresh() {
@@ -100,4 +109,8 @@ setInterval(clock, 1000);
 setInterval(() => {
   if (!document.hidden && !store.owner) refresh(); // visitors see new ticks without a reload
 }, 5 * 6e4);
+if (page === today) {
+  store.owner = Boolean(current());
+  draw(); // the date and the board don't have to wait for the record
+}
 refresh();
