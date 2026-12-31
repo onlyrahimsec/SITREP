@@ -24,7 +24,7 @@ const EXTRA = {
   "2027-03-31": ["metrics", "Add up the 90 days", 30, 30]
 };
 
-// One bigger goal for each week, Sunday to Saturday, due on the Saturday.
+// One bigger objective for each week, Sunday to Saturday, due on the Saturday.
 export const GOALS = {
   "2027-01-02": "Put this tracker online",
   "2027-01-09": "List 30 people worth learning from",
@@ -114,7 +114,7 @@ export function tasksFor(key) {
     );
   }
   add("reply", "Answer the comments on my posts", 10, 10);
-  if (ON.review.includes(d)) add("review", "Weekly review", 15, 10);
+  if (ON.review.includes(d)) add("review", "Weekly after-action review (AAR)", 15, 10);
   return out;
 }
 

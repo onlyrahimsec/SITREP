@@ -25,6 +25,8 @@ export const challengeDay = (key) => {
   const n = diff(CHALLENGE, key) + 1;
   return n >= 1 && n <= 90 ? n : 0;
 };
+// The number of the daily report. It follows the challenge and keeps counting after Day 90.
+export const reportNo = (key) => String(diff(CHALLENGE, key) + 1).padStart(3, "0");
 export const planDay = (key) => (key >= START && key <= END ? diff(START, key) + 1 : 0);
 
 export const DOW = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

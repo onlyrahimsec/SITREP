@@ -2,7 +2,7 @@
 import { compose, due } from "./remind.js";
 import { dayKey } from "./dates.js";
 
-const KEY = "track-nudge";
+const KEY = "ops-nudge";
 const read = () => JSON.parse(localStorage.getItem(KEY) || "{}");
 const write = (value) => localStorage.setItem(KEY, JSON.stringify(value));
 
@@ -18,7 +18,7 @@ export function show(text) {
   const note = new Notification(title, {
     body: rest.join("\n").trim().slice(0, 300),
     icon: "./brand/icon-192.png",
-    tag: "track"
+    tag: "ops"
   });
   note.onclick = () => {
     window.focus();

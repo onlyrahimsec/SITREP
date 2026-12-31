@@ -4,17 +4,17 @@
     <meta charset="utf-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>How it works | RahimSec Track</title>
+    <title>Rules of engagement | RahimSec SITREP</title>
     <meta name="description" content="What the ticks, points and squares mean, what you can check, and what stays private.">
-    <link rel="canonical" href="https://onlyrahimsec.github.io/track/rules">
+    <link rel="canonical" href="https://onlyrahimsec.github.io/SITREP/rules">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://onlyrahimsec.github.io/track/rules">
-    <meta property="og:title" content="How it works | RahimSec Track">
+    <meta property="og:url" content="https://onlyrahimsec.github.io/SITREP/rules">
+    <meta property="og:title" content="Rules of engagement | RahimSec SITREP">
     <meta property="og:description" content="What the ticks, points and squares mean, what you can check, and what stays private.">
-    <meta property="og:image" content="https://onlyrahimsec.github.io/track/brand/og.png">
+    <meta property="og:image" content="https://onlyrahimsec.github.io/SITREP/brand/og.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="The RahimSec padlock beside the words: Track me, day by day">
+    <meta property="og:image:alt" content="The RahimSec padlock beside the word SITREP, a daily situation report">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#000000">
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -35,12 +35,12 @@
     <link rel="modulepreload" href="./js/remind.js">
     <link rel="modulepreload" href="./js/repo.js">
     <link rel="modulepreload" href="./js/store.js">
-    <link rel="modulepreload" href="./js/views/calendar.js">
+    <link rel="modulepreload" href="./js/views/campaign.js">
+    <link rel="modulepreload" href="./js/views/dispatches.js">
     <link rel="modulepreload" href="./js/views/job.js">
+    <link rel="modulepreload" href="./js/views/objectives.js">
     <link rel="modulepreload" href="./js/views/owner.js">
-    <link rel="modulepreload" href="./js/views/posts.js">
     <link rel="modulepreload" href="./js/views/record.js">
-    <link rel="modulepreload" href="./js/views/roadmap.js">
     <link rel="modulepreload" href="./js/views/today.js">
     <script type="module" src="./js/main.js"></script>
   </head>
@@ -48,24 +48,40 @@
     <a class="skip" href="#app">Skip to the content</a>
     <header>
       <div>
-        <a class="brand" href="./" aria-label="RahimSec Track, first page"><img src="./brand/mark.svg" alt="" width="24" height="32"><span class="word">RAHIM<em>SEC</em></span><span class="part">Track</span></a>
+        <a class="brand" href="./" aria-label="RahimSec SITREP, first page"><img src="./brand/mark.svg" alt="" width="24" height="32"><span class="word">RAHIM<em>SEC</em></span><span class="part">SITREP</span></a>
         <nav aria-label="Pages">
-        <a href="./">Today</a>
-        <a href="./calendar">Calendar</a>
-        <a href="./posts">Posts</a>
-        <a href="./roadmap">Roadmap</a>
-        <a href="./rules" aria-current="page">How it works</a>
+        <a href="./">Orders</a>
+        <a href="./campaign">Campaign</a>
+        <a href="./dispatches">Dispatches</a>
+        <a href="./objectives">Objectives</a>
+        <a href="./rules" aria-current="page">Rules</a>
         </nav>
         <p id="status"></p>
       </div>
     </header>
     <main id="app" tabindex="-1">
-      <h1>How it works</h1>
-      <p class="lead">I have 90 days and one goal: a full-time penetration testing role. This page explains what the ticks, points and squares mean, and what you can check yourself.</p>
+      <h1>Rules of engagement</h1>
+      <p class="lead">I have 90 days and one mission: a full-time penetration testing role. This page explains the rules, the words, and what you can check yourself.</p>
       <section>
-        <h2>The list</h2>
-        <p>Every day has its own list, planned before the 90 days began: a post, a few useful comments, real messages, applications on most weekdays, and study. The <a href="./calendar">calendar</a> shows all of it, including the days that went badly.</p>
-        <p>The day number is the count of Career Crackerz, the 90-day challenge I am in, which ends on 19 February. The plan on this site runs from 1 January to 31 March 2027.</p>
+        <h2>The words</h2>
+        <table class="words">
+          <tbody>
+            <tr><th scope="row">SITREP</th><td>Situation report. This site is mine, every day.</td></tr>
+            <tr><th scope="row">Orders of the day</th><td>Today’s list of jobs.</td></tr>
+            <tr><th scope="row">Campaign</th><td>All 90 days on a calendar.</td></tr>
+            <tr><th scope="row">Dispatches</th><td>My LinkedIn posts.</td></tr>
+            <tr><th scope="row">Charlie Mike</th><td>“Continue mission”: how many days in a row I kept going.</td></tr>
+            <tr><th scope="row">Armor plate</th><td>Saves one missed day. Seven days in a row earn one.</td></tr>
+            <tr><th scope="row">AAR</th><td>After-action review, every Saturday: what worked, what didn’t.</td></tr>
+            <tr><th scope="row">D-Day</th><td>The day of the BSCP exam. D-10 is ten days before it.</td></tr>
+            <tr><th scope="row">2200 Foxtrot</th><td>10 PM in Dhaka. Foxtrot is the military letter for UTC+6.</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section>
+        <h2>Orders</h2>
+        <p>Every day has its own orders, planned before the 90 days began: a post, a few useful comments, real messages, applications on most weekdays, and study. The <a href="./campaign">campaign</a> shows all of it, including the days that went badly.</p>
+        <p>The day number is the count of Career Crackerz, the 90-day challenge I am in, which ends on 19 February. The campaign on this site runs from 1 January to 31 March 2027.</p>
         <table class="points">
           <thead><tr><th scope="col">Job</th><th scope="col">Points</th></tr></thead>
           <tbody>
@@ -75,31 +91,31 @@
             <tr><td>A job application written for the role</td><td>35</td></tr>
             <tr><td>The day’s labs or study</td><td>35</td></tr>
             <tr><td>A machine, a write-up or open-source testing</td><td>35 or 45</td></tr>
-            <tr><td>The goal of the week</td><td>100</td></tr>
+            <tr><td>The objective of the week</td><td>100</td></tr>
           </tbody>
         </table>
       </section>
       <section>
-        <h2>10 PM</h2>
-        <p>The day closes at 10 PM in Dhaka, which is 16:00 UTC. A job done on time gives its full points. Later it gives half, and costs a fifth of its points for every night it was late. A missed job comes back for three days, a comment or an answer for one. After that it stays open for good, and you can see that too.</p>
+        <h2>2200 Foxtrot</h2>
+        <p>Orders close at 10 PM in Dhaka, which is 16:00 UTC. A job done on time gives its full points. Later it gives half, and costs a fifth of its points for every night it was late. A missed job comes back for three days, a comment or an answer for one. After that it stays open for good, and you can see that too.</p>
       </section>
       <section>
-        <h2>The streak</h2>
-        <p>A day counts when three jobs are done by 10 PM: the post, the comments and the study. Seven days in a row earn a shield, and a shield saves one missed day. Once in seven days I can take a light day with three small jobs. The calendar says so when I did.</p>
-        <p>In Ramadan the lists are shorter. Eid is off, and it neither helps nor breaks the streak.</p>
+        <h2>Charlie Mike</h2>
+        <p>A day counts when three jobs are done by 10 PM: the post, the comments and the study. Seven days in a row earn an armor plate, and a plate saves one missed day. Once in seven days I can take light duty with three small jobs. The campaign says so when I did.</p>
+        <p>In Ramadan the orders are shorter. Eid is a stand-down, and it neither helps nor breaks the run.</p>
       </section>
       <section>
         <h2>What you can check</h2>
         <ul class="plain">
-          <li>Every tick is a <a href="https://github.com/onlyrahimsec/track/commits/main">commit</a> with a time on it.</li>
-          <li>Every closed day has a page in the <a href="https://github.com/onlyrahimsec/track/tree/main/log">log</a>.</li>
+          <li>Every tick is a <a href="https://github.com/onlyrahimsec/SITREP/commits/main">commit</a> with a time on it.</li>
+          <li>Every closed day has its report in the <a href="https://github.com/onlyrahimsec/SITREP/tree/main/log">log</a>.</li>
           <li>Published posts are linked, so you can read them on LinkedIn.</li>
         </ul>
         <p>The ticks themselves are my own word.</p>
       </section>
       <section>
-        <h2>What stays private</h2>
-        <p>Who I write to, where I apply, what was said, and anything about a client. The list says "Message one recruiter" and never a name. Upcoming posts show a topic, not the text, because I write each one on the day.</p>
+        <h2>OPSEC</h2>
+        <p>Some things stay private: who I write to, where I apply, what was said, and anything about a client. The orders say “Message one recruiter” and never a name. Upcoming posts show a topic, not the text, because I write each one on the day.</p>
       </section>
       <section>
         <h2>How it is built</h2>
@@ -108,7 +124,7 @@
     </main>
     <footer>
       <p>I tick these jobs myself, and every tick is a commit you can check. Names, companies and messages are never shown.</p>
-      <p class="row"><a href="https://github.com/onlyrahimsec/track">Source</a><a href="https://www.linkedin.com/in/rahimsec">LinkedIn</a><a href="https://github.com/onlyrahimsec">GitHub</a><a href="./owner">Owner</a></p>
+      <p class="row"><a href="https://github.com/onlyrahimsec/SITREP">Source</a><a href="https://www.linkedin.com/in/rahimsec">LinkedIn</a><a href="https://github.com/onlyrahimsec">GitHub</a><a href="./owner">Owner</a></p>
     </footer>
     <div id="toast" role="status" aria-live="polite"></div>
   </body>

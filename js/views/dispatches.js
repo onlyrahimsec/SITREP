@@ -1,4 +1,4 @@
-// Every planned post, and the link once it is out.
+// Dispatches: every planned LinkedIn post, and the link once it is out.
 import { h, link } from "../dom.js";
 import { POSTS, TYPE } from "../plan/posts.js";
 import { challengeDay, nice } from "../dates.js";
@@ -51,7 +51,7 @@ export function view({ s, state, draw }) {
     h(
       "div",
       { class: "head" },
-      h("h1", { text: "Posts" }),
+      h("h1", { text: "Dispatches" }),
       h(
         "div",
         { class: "tabs", role: "group", "aria-label": "Type of post" },
@@ -62,8 +62,9 @@ export function view({ s, state, draw }) {
     h("p", {
       class: "lead",
       text:
+        "My LinkedIn posts: " +
         POSTS.length +
-        " posts planned, " +
+        " planned, " +
         out +
         " published." +
         (middle ? " The median is " + middle.toLocaleString("en-GB") + " impressions." : "")

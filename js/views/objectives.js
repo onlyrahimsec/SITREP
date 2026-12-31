@@ -1,8 +1,8 @@
-// Where this is going: nine targets, the study plan and the weekly goals.
+// Where this is going: nine objectives, the training plan and one objective for each week.
 import { h } from "../dom.js";
 import { STUDY, CPTS, LABS_NEEDED } from "../plan/study.js";
 import { GOALS, goalOf } from "../plan/index.js";
-import { median } from "./posts.js";
+import { median } from "./dispatches.js";
 import { addDays, nice } from "../dates.js";
 
 // [what, start, now, target]
@@ -63,12 +63,12 @@ export function view({ s, state }) {
     );
   };
   return [
-    h("div", { class: "head" }, h("h1", { text: "Roadmap" })),
-    h("p", { class: "lead", text: "One goal: a full-time penetration testing role. Everything here serves it." }),
+    h("div", { class: "head" }, h("h1", { text: "Objectives" })),
+    h("p", { class: "lead", text: "One mission: a full-time penetration testing role. Everything here serves it." }),
     h(
       "section",
       null,
-      h("h2", { text: "Nine targets for 31 March" }),
+      h("h2", { text: "Nine objectives for 31 March" }),
       h(
         "table",
         null,
@@ -100,7 +100,7 @@ export function view({ s, state }) {
         h("p", {
           text: "Hack The Box CPTS covers more ground and takes about 340 hours, so it starts on 26 March. Until then four Hack The Box machines keep that side warm."
         }),
-        h("p", { text: "The exam is planned for 25 March. If I don't pass a practice exam first, the date moves." }),
+        h("p", { text: "D-Day is 25 March. If I don't pass a practice exam first, the date moves." }),
         h("p", { class: "big", text: s.labs + " of " + LABS_NEEDED + " labs" }),
         h(
           "div",
@@ -111,7 +111,7 @@ export function view({ s, state }) {
       h(
         "section",
         null,
-        h("h2", { text: "What I study, week by week" }),
+        h("h2", { text: "Training, week by week" }),
         h(
           "ol",
           { class: "study" },
@@ -126,7 +126,12 @@ export function view({ s, state }) {
         )
       )
     ),
-    h("section", null, h("h2", { text: "One goal a week" }), h("ol", { class: "goals" }, Object.keys(GOALS).map(goal))),
+    h(
+      "section",
+      null,
+      h("h2", { text: "One objective a week" }),
+      h("ol", { class: "goals" }, Object.keys(GOALS).map(goal))
+    ),
     h(
       "section",
       null,

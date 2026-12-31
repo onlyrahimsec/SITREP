@@ -20,6 +20,7 @@ import {
   mode,
   nice,
   planDay,
+  reportNo,
   span
 } from "../dates.js";
 
@@ -31,8 +32,8 @@ function headline(day) {
   const left = diff(day, EXAM),
     n = challengeDay(day);
   if (day > END) return "90 days done";
-  if (!n && left === 0) return "Exam day";
-  if (!n && left > 0) return [count(left, "day"), h("small", { text: "to the exam" })];
+  if (!n && left === 0) return ["D-Day", h("small", { text: "BSCP exam" })];
+  if (!n && left > 0) return ["D-" + left, h("small", { text: "to the BSCP exam" })];
   return ["Day " + (n || planDay(day)), h("small", { text: "/90" })];
 }
 
@@ -46,11 +47,11 @@ function hero(ctx, list, done) {
   const opened = !before && list.length > 0 && !open.length,
     over = now >= deadline(key);
   const mine = before
-    ? "The plan starts tomorrow. This is the first list."
+    ? "The campaign starts tomorrow. These are the first orders."
     : mode(key) === "rest"
-      ? "A day off. The streak is safe."
+      ? "Stand down. Charlie Mike is safe."
       : opened
-        ? "Today's list is done. The rest of the day is yours."
+        ? "All orders done. The rest of the day is yours."
         : over
           ? "The day is closed. What is still open comes back tomorrow with a penalty."
           : count(open.length, "job") + " left, about " + span(minutes) + ".";
@@ -76,8 +77,13 @@ function hero(ctx, list, done) {
     h(
       "div",
       null,
-      h("p", { class: "date", text: nice(key) + " " + key.slice(0, 4) }),
-      h("h1", { class: !challengeDay(key) && key < EXAM ? "countdown" : null }, headline(key)),
+      h(
+        "p",
+        { class: "date" },
+        before || after ? null : "Situation report " + reportNo(key) + ", ",
+        h("span", { class: "keep-together", text: nice(key) + " " + key.slice(0, 4) })
+      ),
+      h("h1", { class: !challengeDay(key) && key <= EXAM ? "countdown" : null }, headline(key)),
       h("p", { class: "lead", text: owner && !after ? mine : about }),
       owner
         ? null
@@ -93,13 +99,16 @@ function hero(ctx, list, done) {
             "p",
             { class: "clock" },
             h("span", { id: "clock" }),
-            h("span", {
-              text: before
-                ? "until the plan starts"
-                : over
-                  ? "until the next day in Dhaka"
-                  : "left, the day closes at 10 PM in Dhaka"
-            })
+            before
+              ? h("span", { text: "until the first orders" })
+              : over
+                ? h("span", { text: "until the next orders" })
+                : h(
+                    "span",
+                    null,
+                    "left, orders close at 2200 Foxtrot, ",
+                    h("span", { class: "keep-together", text: "10 PM in Dhaka" })
+                  )
           )
     ),
     after ? null : pad
@@ -119,12 +128,14 @@ function todayList(ctx, list) {
     allOwed = !allOwed;
     draw();
   };
-  const title = before ? "The first list, " + nice(START, false) : state.light[key] ? "Today, a light day" : "Today";
+  const title = before
+    ? "The first orders, " + nice(START, false)
+    : "Orders of the day" + (state.light[key] ? ", light duty" : "");
   const carried = owed.length
     ? h(
         "section",
         { class: "debt" },
-        h("h2", { text: "Carried over" }),
+        h("h2", { text: "Overdue orders" }),
         h("p", { class: "muted", text: "These were due earlier. Each one costs points every night until it is done." }),
         h(
           "ul",
@@ -146,7 +157,7 @@ function todayList(ctx, list) {
           { class: "jobs" },
           list.map((t) => job(t, ctx, { future: before, next: owner && t === first }))
         )
-      : h("p", { class: "muted", text: "Nothing planned for today." }),
+      : h("p", { class: "muted", text: "No orders today. Stand down." }),
     owner && !before ? ownJob(act, key) : null
   );
   return owner ? [carried, now] : [now, carried]; // I pay what I owe first, visitors want to see today first
@@ -183,17 +194,17 @@ function side(ctx) {
       h(
         "section",
         null,
-        h("h2", { text: "How it works" }),
+        h("h2", { text: "Rules of engagement" }),
         h("p", {
           class: "muted",
-          text: "A new list every day, closed at 10 PM. A missed job comes back and costs points. Every tick is a commit."
+          text: "New orders every day, closed at 10 PM. A missed job comes back and costs points. Every tick is a commit."
         }),
         h("p", null, link("./rules", "Read the rules"))
       ),
       h(
         "section",
         null,
-        h("h2", { text: "This week's goal" }),
+        h("h2", { text: "This week's objective" }),
         h("p", { class: "big", text: goal.title }),
         h("p", { class: "muted", text: "By " + nice(goal.day) + "." })
       )
@@ -205,7 +216,7 @@ function side(ctx) {
     h(
       "section",
       null,
-      h("h2", { text: "Streak" }),
+      h("h2", { text: "Charlie Mike" }),
       h("p", { class: "big", text: count(s.streak, "day") }),
       h(
         "div",
@@ -215,13 +226,13 @@ function side(ctx) {
       h("p", {
         class: "muted",
         text:
-          "Longest " +
+          "“Continue mission”: days in a row with the post, the comments and the study done by 10 PM. Longest " +
           s.best +
-          ". Shields " +
+          ". Armor plates " +
           s.shields +
           " of " +
           MAX_SHIELDS +
-          ". A day counts when the post, the comments and the study are done by 10 PM."
+          "."
       })
     ),
     h(
@@ -248,7 +259,7 @@ function side(ctx) {
       ? h(
           "section",
           { class: reached ? "goal done" : "goal" },
-          h("h2", { text: "This week's goal" }),
+          h("h2", { text: "This week's objective" }),
           h("p", { class: "big", text: goal.title }),
           h("p", { class: "muted", text: reached ? "Reached." : "By " + nice(goal.day) + "." }),
           owner
@@ -260,6 +271,15 @@ function side(ctx) {
             : null
         )
       : null,
+    challengeDay(key) // later the headline counts down to it
+      ? h(
+          "section",
+          null,
+          h("h2", { text: "D-Day" }),
+          h("p", { class: "big", text: "D-" + diff(key, EXAM) }),
+          h("p", { class: "muted", text: "The BSCP exam, planned for " + nice(EXAM, false) + "." })
+        )
+      : null,
     light
       ? h(
           "section",
@@ -267,9 +287,9 @@ function side(ctx) {
           h("h2", { text: "Low on energy?" }),
           h("p", {
             class: "muted",
-            text: "Once in seven days the list can shrink to three small jobs. The streak stays."
+            text: "Once in seven days the orders can shrink to three small jobs. Charlie Mike stays."
           }),
-          button("Make today a light day", () => act({ op: "light" }), "small")
+          button("Switch to light duty", () => act({ op: "light" }), "small")
         )
       : null,
     owner

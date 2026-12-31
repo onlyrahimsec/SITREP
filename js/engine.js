@@ -168,15 +168,15 @@ export function score(raw, now) {
 
 export const MILESTONES = [
   ["First job done", (s) => s.finished > 0],
-  ["7-day streak", (s) => s.best >= 7],
+  ["7 days Charlie Mike", (s) => s.best >= 7],
   ["A whole list in one day", (s) => Object.values(s.days).some((d) => d.total > 3 && d.done === d.total)],
   ["10 people messaged", (s) => (s.kinds.dm || 0) + (s.kinds.recruiter || 0) >= 10],
-  ["21-day streak", (s) => s.best >= 21],
+  ["21 days Charlie Mike", (s) => s.best >= 21],
   ["100 comments", (s) => (s.kinds.comment || 0) >= 100],
   ["20 applications", (s) => (s.kinds.apply || 0) >= 20],
   ["100 labs", (s) => s.labs >= 100],
   ["Day 90 of the challenge", (s, state) => Boolean(state.done["2027-02-19:post"])],
-  ["5 weekly goals", (s) => (s.kinds.goal || 0) >= 5],
+  ["5 weekly objectives", (s) => (s.kinds.goal || 0) >= 5],
   ["All " + LABS_NEEDED + " labs", (s) => s.labs >= LABS_NEEDED],
   ["BSCP exam taken", (s, state) => Boolean(state.done[EXAM + ":study"])]
 ];

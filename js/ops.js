@@ -57,7 +57,7 @@ export function apply(raw, op, now) {
       return saved("Start the plan");
     case "done":
       if (!s.done[op.id]) finish();
-      return saved(task.kind === "goal" ? "Weekly goal reached: " + name : on + name);
+      return saved(task.kind === "goal" ? "Weekly objective reached: " + name : on + name);
     case "undo":
       delete s.done[op.id];
       delete s.count[op.id];
@@ -92,7 +92,7 @@ export function apply(raw, op, now) {
     case "light":
       if (!canGoLight(s, today)) throw new Error("once in seven days");
       s.light[today] = at;
-      return saved(label(today) + ": A light day");
+      return saved(label(today) + ": Light duty");
     case "own": {
       const title = clean(op.title, 100);
       const taken = s.own.some((t) => t.id === op.key);
