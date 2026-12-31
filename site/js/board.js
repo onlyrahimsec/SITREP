@@ -1,0 +1,146 @@
+// The campaign as a board of blocks. One block is one day: as high as the work planned for it, and lit as far as it got done.
+// The padlock stands on today.
+import { s } from "./dom.js";
+import { listOf } from "./engine.js";
+import { allDays } from "./plan/index.js";
+import { CHALLENGE, END, EXAM, MONTH, START, addDays, diff, dow, nice } from "./dates.js";
+import { ALONG, DOWN, face, lime, solid, tween, white } from "./lock.js";
+
+const WIDE = 1920,
+  HIGH = 900,
+  EYE = [1280, 640]; // the picture, and the point on it that the board is held to
+const TILE = 200, // one tile from its left corner to its right one, twice as wide as it is high
+  ROOM = 0.055, // the gap around a block
+  RISE = 0.42, // how much a minute of work adds to its height
+  FLOAT = 42, // how far above its block the lock stands
+  LOCK = 0.41,
+  FOLLOW = 0.35; // the board moves a little with the day of the week, so that the lock never leaves the picture
+
+// Weeks go up to the right, the days of a week come down to the right.
+export const tile = (day) => {
+  const i = diff(START, day) + dow(START);
+  return [Math.floor(i / 7), ((i % 7) + 7) % 7];
+};
+export const heightOf = (state, day) => listOf(state, day).reduce((sum, t) => sum + t.min, 0) * RISE;
+// From back to front, so that a block covers what stands behind it.
+export const order = (days) => {
+  const depth = (day) => tile(day)[1] - tile(day)[0];
+  return [...days].sort((a, b) => depth(a) - depth(b));
+};
+
+// The first page stands close to today. With whole, the picture holds all fourteen weeks.
+export function board({ state, days, today, part, open, enter, whole = false }) {
+  const now = today < START ? START : today > END ? END : today,
+    [week, column] = tile(now),
+    middle = whole ? [7, 3.5] : [week + 0.5, 3.5 + (column - 3) * FOLLOW];
+  const spot = (w, d, up = 0) => [
+    EYE[0] + ((w - middle[0] + d - middle[1]) * TILE) / 2,
+    EYE[1] + ((d - middle[1] - w + middle[0]) * TILE) / 4 - up
+  ];
+  const top = ([w, d], up) => [
+    spot(w + ROOM, d + ROOM, up),
+    spot(w + 1 - ROOM, d + ROOM, up),
+    spot(w + 1 - ROOM, d + 1 - ROOM, up),
+    spot(w + ROOM, d + 1 - ROOM, up)
+  ];
+  // the two sides that show, from the floor up
+  const sides = (at, up) => {
+    const [left, , right, front] = top(at, up),
+      [left0, , right0, front0] = top(at, 0);
+    return [
+      [left, front, front0, left0],
+      [front, right, right0, front0]
+    ];
+  };
+  // a word painted flat on the board
+  const word = (text, look, at) => {
+    const turn = TILE / Math.SQRT2 / 100,
+      matrix = [ALONG * turn, -DOWN * turn, ALONG * turn, DOWN * turn, ...at].map((n) => n.toFixed(4));
+    return s("text", { class: look, transform: "matrix(" + matrix.join(" ") + ")" }, text);
+  };
+
+  const worked = allDays().filter((day) => day <= now && days[day]);
+  function block(day) {
+    const at = tile(day),
+      up = heightOf(state, day),
+      d = days[day],
+      share = d ? d.ratio : 0,
+      away = whole ? 0 : Math.abs(at[0] - week);
+    const dark = Math.max(0.5, 1 - 0.07 * away), // the weeks close to today stand out
+      light = Math.max(0.42, 1 - 0.09 * away),
+      edge = white(0.27 * dark);
+    const [left, right] = sides(at, up),
+      [litLeft, litRight] = sides(at, up * share);
+    return s(
+      "a",
+      { href: "./campaign#" + day, tabindex: -1, class: day === now ? "today" : null },
+      s("title", null, nice(day) + (d ? ": " + d.done + " of " + d.total + " done" : "")),
+      face(left, { fill: white(0.09 * dark), stroke: edge }),
+      face(right, { fill: white(0.045 * dark), stroke: edge }),
+      face(top(at, up), { class: "top", fill: white(0.14 * dark), stroke: edge }),
+      share > 0 &&
+        s(
+          "g",
+          { class: "on", style: enter && { "--d": Math.round((worked.indexOf(day) / worked.length) * 800) + "ms" } },
+          face(litLeft, { fill: lime(0.44 * light), stroke: lime(0.6 * light) }),
+          face(litRight, { fill: lime(0.26 * light), stroke: lime(0.46 * light) }),
+          share >= 1 && face(top(at, up), { class: "top", fill: lime(light), stroke: "#000" })
+        ),
+      day === EXAM && word("D-DAY", "sign", spot(at[0] + 0.12, at[1] + 0.57, up))
+    );
+  }
+
+  const height = heightOf(state, now),
+    foot = spot(week + 0.5, column + 0.5, height + FLOAT),
+    ground = spot(week + 0.5, column + 0.5, height),
+    lock = solid(foot, LOCK),
+    marker = s("g", { class: "marker" }, s("path", { d: "M" + foot + "L" + ground, class: "pole" }), lock.el),
+    blocks = new Map(allDays().map((day) => [day, block(day)]));
+  lock.set(part, open ? 1 : 0);
+
+  // the forty days of the challenge before the campaign: flat, there is no record of them here
+  const before = Array.from({ length: whole ? 0 : diff(CHALLENGE, START) }, (_, i) =>
+    face(top(tile(addDays(CHALLENGE, i)), 0), { class: "flat" })
+  );
+  const months = [1, 2, 3].map((month) =>
+    word(MONTH[month - 1].slice(0, 3).toUpperCase(), "floor", spot(tile("2027-0" + month + "-01")[0] + 0.1, 8.15))
+  );
+  const here = spot(week + 0.5, column + 0.5),
+    frame = whole ? [EYE[0] - 970, EYE[1] - 690, 1940, 1130] : [0, 0, WIDE, HIGH];
+
+  return {
+    el: s(
+      "svg",
+      {
+        class: "board" + (enter ? " enter" : ""),
+        viewBox: frame.join(" "),
+        preserveAspectRatio: "xMaxYMid meet",
+        "aria-hidden": "true" // the numbers and the calendar say the same in words
+      },
+      before,
+      months,
+      order(allDays()).flatMap((day) => (day === now ? [blocks.get(day), marker] : [blocks.get(day)]))
+    ),
+    lock: lock.el,
+    // where today is, as a part of the picture: on a phone it stands in the middle
+    shift: [(here[0] - EYE[0]) / WIDE, (here[1] - EYE[1]) / HIGH],
+    // after a tick the light in today's block rises, and the shackle with it
+    play(from, done, wait) {
+      const lit = blocks.get(now).querySelector(".on"),
+        between = (a, b, p) => a + (b - a) * p;
+      tween(
+        open === from.open ? 450 : 620,
+        (p) => {
+          const level = between(from.part, part, p);
+          lock.set(level, between(from.open ? 1 : 0, open ? 1 : 0, p));
+          if (lit)
+            sides([week, column], height * level).forEach((side, i) =>
+              lit.children[i].setAttribute("points", face(side).getAttribute("points"))
+            );
+        },
+        done,
+        wait
+      );
+    }
+  };
+}
