@@ -1,0 +1,34 @@
+# Reminders on my phone at 9 AM, 7 PM and 9:30 PM in Dhaka, in Ramadan at 10 AM, 7 PM and 9 PM.
+# Each one starts a few minutes early, because GitHub runs scheduled jobs a little late.
+name: Reminders
+
+on:
+  schedule:
+    - cron: "53 2 * * *"
+    - cron: "53 3 * * *"
+    - cron: "53 12 * * *"
+    - cron: "53 14 * * *"
+    - cron: "23 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    env:
+      TG_TOKEN: ${{ secrets.TG_TOKEN }}
+      TG_CHAT: ${{ secrets.TG_CHAT }}
+      WA_TOKEN: ${{ secrets.WA_TOKEN }}
+      WA_PHONE_ID: ${{ secrets.WA_PHONE_ID }}
+      WA_TO: ${{ secrets.WA_TO }}
+      WA_TEMPLATE: ${{ secrets.WA_TEMPLATE }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.TG_TOKEN != '' || env.WA_TOKEN != ''
+      - name: Send what is still open
+        if: env.TG_TOKEN != '' || env.WA_TOKEN != ''
+        run: node scripts/remind.js
+        env:
+          SCHEDULED: ${{ fromJSON('{"53 2 * * *":"09:00","53 3 * * *":"10:00","53 12 * * *":"19:00","53 14 * * *":"21:00","23 15 * * *":"21:30"}')[github.event.schedule] }}
