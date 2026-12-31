@@ -150,7 +150,7 @@ export function job(t, ctx, { late = 0, future = false, next = false } = {}) {
           late ? h("span", { class: "owed", text: "Open for " + count(late, "day") }) : null,
           h("span", { text: span(t.min) }),
           h("span", { text: "+" + (late ? Math.round(t.xp * LATE) : t.xp) + " points" }),
-          t.core && !late ? h("span", { class: "keep", text: "keeps the streak" }) : null
+          t.core && !late ? h("span", { class: "keep", text: "keeps Charlie Mike" }) : null
         ]
       : h("span", { class: late ? "owed" : null, text: status(t, ctx, { late, future }) });
   return h(
