@@ -4,7 +4,8 @@ import { s } from "./dom.js";
 import { listOf } from "./engine.js";
 import { allDays } from "./plan/index.js";
 import { CHALLENGE, END, EXAM, MONTH, START, addDays, diff, dow, nice } from "./dates.js";
-import { ALONG, DOWN, face, lime, solid, tween, white } from "./lock.js";
+import { solid, tween } from "./lock.js";
+import { ALONG, DOWN, face, lime, white } from "./solid.js";
 
 const WIDE = 1920,
   HIGH = 900,
@@ -71,14 +72,18 @@ export function board({ state, days, today, part, open, lights, since, whole = f
     const dark = Math.max(0.5, 1 - 0.07 * away), // the weeks close to today stand out
       light = Math.max(0.42, 1 - 0.09 * away),
       edge = white(0.27 * dark);
+    const looks = ["m" + Number(day.slice(5, 7))]; // what a page can point at: a month, this week, today, the exam
+    if (at[0] === week) looks.push("week");
+    if (day === now) looks.push("today");
+    if (day === EXAM) looks.push("exam");
     const [left, right] = sides(at, up),
       [litLeft, litRight] = sides(at, up * share);
     return s(
       "a",
-      { href: "./campaign#" + day, tabindex: -1, class: day === now ? "today" : null },
+      { href: "./campaign#" + day, tabindex: -1, class: looks.join(" ") },
       s("title", null, nice(day) + (d ? ": " + d.done + " of " + d.total + " done" : "")),
-      face(left, { fill: white(0.09 * dark), stroke: edge }),
-      face(right, { fill: white(0.045 * dark), stroke: edge }),
+      face(left, { class: "left", fill: white(0.09 * dark), stroke: edge }),
+      face(right, { class: "right", fill: white(0.045 * dark), stroke: edge }),
       face(top(at, up), { class: "top", fill: white(0.14 * dark), stroke: edge }),
       share > 0 &&
         s(
