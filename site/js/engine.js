@@ -44,6 +44,7 @@ export const LIGHT = (key) =>
     .map(([kind, title, min]) => ({ id: key + ":" + kind, day: key, kind, title, xp: 10, min, core: true }));
 export const canGoLight = (state, key) =>
   !state.light[key] && !Object.keys(state.light).some((d) => d < key && diff(d, key) < 7);
+export const canGoFull = (state, key) => Boolean(state.light[key]) && !LIGHT(key).some((t) => state.done[t.id]);
 
 // What was already finished before the day went light still counts, and replaces its small version.
 function lightList(state, key) {
