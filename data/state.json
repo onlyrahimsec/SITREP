@@ -1,1 +1,14 @@
-{}
+{
+ "v": 1,
+ "started": "2027-01-01",
+ "done": {},
+ "count": {},
+ "light": {},
+ "own": [],
+ "labs": {
+  "base": 0,
+  "log": {}
+ },
+ "metrics": {},
+ "posts": {}
+}
