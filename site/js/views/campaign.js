@@ -93,7 +93,8 @@ export function view(ctx) {
     today: s.today,
     part,
     open: part === 1,
-    enter: !drawn,
+    lights: !drawn,
+    since: drawn ? null : 0,
     whole: true
   });
   drawn = true;
