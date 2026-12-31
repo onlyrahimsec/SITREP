@@ -1,7 +1,8 @@
 // The record is a file in this repository. Everyone can read it. Writing takes my key, and every write is a commit.
-export const HOME = "https://github.com/onlyrahimsec/track";
-const RAW = "https://raw.githubusercontent.com/onlyrahimsec/track/main/";
-const API = "https://api.github.com/repos/onlyrahimsec/track";
+const NAME = "onlyrahimsec/SITREP";
+export const HOME = "https://github.com/" + NAME;
+const RAW = "https://raw.githubusercontent.com/" + NAME + "/main/";
+const API = "https://api.github.com/repos/" + NAME;
 export const RECORD = "data/state.json";
 
 const encode = (text) => {
