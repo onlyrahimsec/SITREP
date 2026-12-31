@@ -31,7 +31,7 @@ test("a commit message says what was done, never with whom", () => {
   assert.equal(run({ op: "done", id: "2027-01-04:recruiter" }).message, "Day 44: Message one recruiter");
   assert.equal(
     run({ op: "done", id: "goal:2027-01-09" }).message,
-    "Weekly goal reached: List 30 people worth learning from"
+    "Weekly objective reached: List 30 people worth learning from"
   );
 });
 
@@ -85,7 +85,7 @@ test("the log of a day holds what was done by 10 PM, and an empty day has none",
   const record = doneOn([START]);
   record.done["2027-01-01:reply"].at = new Date(time("2027-01-01T22:40:00")).toISOString();
   const log = logOf(record, START);
-  assert.match(log, /^# Friday, 1 January 2027, Day 41 of 90\n\n4 of 5 jobs done by 10 PM/);
+  assert.match(log, /^# SITREP 041, Friday, 1 January 2027, Day 41 of 90\n\n4 of 5 jobs done by 10 PM/);
   assert.match(log, /- \[ \] Answer the comments/);
   assert.equal(logOf({ ...EMPTY, started: START }, START), "");
 });
