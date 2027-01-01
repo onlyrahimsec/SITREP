@@ -19,12 +19,12 @@ Everyone can see it. Only I can edit it.
 | Page | What is on it |
 |---|---|
 | [Home](https://onlyrahimsec.github.io/SITREP/) | The briefing: why I built this, how it works, and the way to every page |
-| [Orders](https://onlyrahimsec.github.io/SITREP/orders) | Today's list, the time left until 10 PM, this week's objective, the milestone, and my service record |
+| [Orders](https://onlyrahimsec.github.io/SITREP/orders) | Today's list with every lab and video by name, the time left until 10 PM, this week's objective, the milestone, and my service record |
 | [Campaign](https://onlyrahimsec.github.io/SITREP/campaign) | Every day since 1 January 2027 on a map and on a calendar, including the ones that went badly, and the days ahead |
 | [Dispatches](https://onlyrahimsec.github.io/SITREP/dispatches) | My LinkedIn posts, planned and published, with a link once each one is out |
-| [Objectives](https://onlyrahimsec.github.io/SITREP/objectives) | My milestones, one at a time, then nine numbers, the training plan (BSCP first, then CPTS) and one objective for each week |
+| [Objectives](https://onlyrahimsec.github.io/SITREP/objectives) | My milestones, one at a time, then nine numbers, and the whole training plan: 239 labs by topic, the write-ups, the exam, and half an hour a day of practice out loud |
 | [`log/`](log) | One report for each day, written once the day is closed |
-| [`docs/PLAN.md`](docs/PLAN.md) | What is planned day by day so far, as one page |
+| [`docs/PLAN.md`](docs/PLAN.md) | What is planned day by day so far, as one page, with a link to every lab and video |
 
 Every tick is a [commit](https://github.com/onlyrahimsec/SITREP/commits/main) with a time on it. A slip can be taken back for eight seconds before it is saved. After that the history shows both.
 
@@ -46,8 +46,9 @@ I like military games, so the site talks like a briefing. In plain English:
 
 ## Rules of engagement
 
+- I work from 3 PM: labs first, practice out loud at 4:45 PM, everything else from 6:15 PM. In Ramadan the day turns around.
 - Orders close at 10 PM in Dhaka (16:00 UTC). On time, a job gives its full points. Later it gives half, and costs a fifth of its points for every night it was late.
-- A missed job comes back for three days, a comment or an answer for one.
+- A missed job comes back for three days. A comment, an answer or a practice session comes back for one.
 - Charlie Mike needs the core jobs of a day: the comments, the study, and the post on days that have one.
 - Once in seven days I can take light duty with three small jobs. Eid is a stand-down.
 - I can add a job to any day, and set a milestone whenever I need the next one.
@@ -73,7 +74,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no dependency, no s
 | Path | What is in it |
 |---|---|
 | `site/` | The published site |
-| `site/js/plan/` | The plan: posts, study, weekly objectives, the first milestones, and the function that turns them into a day's orders. After the last planned day the weekly routine goes on |
+| `site/js/plan/` | The plan: labs, study, practice sessions, posts, weekly objectives, the first milestones, and the function that turns them into a day's orders. After the last planned day the weekly routine goes on |
 | `site/js/engine.js` | The rules: points, penalties, Charlie Mike, armor plates, levels, milestones |
 | `site/js/ops.js` | Every change to the record as one small, checked operation |
 | `site/js/store.js` | Saving: what waits, what is on its way, and Undo |
