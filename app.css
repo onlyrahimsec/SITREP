@@ -632,7 +632,7 @@ input::placeholder {
   color: var(--lime);
   font-weight: 600;
 }
-.hour.covered {
+:is(.hour, .hour-line).covered {
   visibility: hidden;
 }
 .caption {
