@@ -1,7 +1,7 @@
-// Dispatches: every planned LinkedIn post, month by month, and the link once it is out.
+// Dispatches: my LinkedIn posts, month by month, and the link once one is out.
 import { h, link } from "../dom.js";
-import { POSTS, TYPE } from "../plan/posts.js";
-import { MONTH, challengeDay, diff, EXAM } from "../dates.js";
+import { postOf, TYPE } from "../plan/posts.js";
+import { PLANNED, START, daysOf, label, lastOf, monthOf, season } from "../dates.js";
 
 let type = "all";
 export const median = (values) => {
@@ -11,8 +11,17 @@ export const median = (values) => {
   return Math.round(n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2);
 };
 
+// Every post up to the end of the plan, or of this month.
+export function posts(today) {
+  const end = lastOf(today.slice(0, 7));
+  return daysOf(START, end > PLANNED ? end : PLANNED)
+    .map(postOf)
+    .filter(Boolean);
+}
+
 export function view({ s, state, draw }) {
-  const out = POSTS.filter(([day]) => state.done[day + ":post"]).length,
+  const all = posts(s.today),
+    out = all.filter(({ day }) => state.done[day + ":post"]).length,
     middle = median(Object.values(state.posts).map((p) => p.imp));
   const show = (key) => () => {
     type = key;
@@ -21,12 +30,10 @@ export function view({ s, state, draw }) {
   const tab = (key, name) =>
     h("button", { type: "button", "aria-pressed": String(key === type), text: name, onclick: show(key) });
 
-  const row = ([day, kind, topic]) => {
+  const row = ({ day, type: kind, topic }) => {
     const post = state.posts[day] || {},
       done = state.done[day + ":post"],
-      today = day === s.today,
-      left = diff(day, EXAM);
-    const note = challengeDay(day) ? "Day " + challengeDay(day) : left > 0 ? "D-" + left : "";
+      today = day === s.today;
     const status = done ? (post.url ? null : "Published") : today ? "Today" : day < s.today ? "Skipped" : null;
     return h(
       "li",
@@ -36,7 +43,7 @@ export function view({ s, state, draw }) {
         "div",
         null,
         h("p", { class: "topic" }, post.url ? link(post.url, topic) : topic),
-        h("p", { class: "muted", text: [TYPE[kind].name, note].filter(Boolean).join(", ") })
+        h("p", { class: "muted", text: TYPE[kind].name + ", " + label(day) })
       ),
       status || post.imp
         ? h(
@@ -49,10 +56,14 @@ export function view({ s, state, draw }) {
     );
   };
   const month = (m) => {
-    const posts = POSTS.filter(([day, kind]) => Number(day.slice(5, 7)) === m && (type === "all" || kind === type));
-    if (!posts.length) return null;
-    return h("section", null, h("h2", { text: MONTH[m - 1] }), h("ul", { class: "posts" }, posts.map(row)));
+    const rows = all.filter((p) => p.day.startsWith(m) && (type === "all" || p.type === type));
+    if (!rows.length) return null;
+    const name = monthOf(m + "-01") + (m.slice(0, 4) === s.today.slice(0, 4) ? "" : " " + m.slice(0, 4));
+    return h("section", null, h("h2", { text: name }), h("ul", { class: "posts" }, rows.map(row)));
   };
+  const months = [...new Set(all.map((p) => p.day.slice(0, 7)))],
+    now = season(s.today).from.slice(0, 7),
+    earlier = months.filter((m) => m < now);
   return [
     h(
       "div",
@@ -62,8 +73,8 @@ export function view({ s, state, draw }) {
         class: "lead",
         text:
           "My LinkedIn posts: " +
-          POSTS.length +
-          " planned, " +
+          all.length +
+          " planned so far, " +
           out +
           " published." +
           (middle ? " The median is " + middle.toLocaleString("en-GB") + " impressions." : "") +
@@ -76,6 +87,14 @@ export function view({ s, state, draw }) {
       tab("all", "All"),
       Object.keys(TYPE).map((key) => tab(key, TYPE[key].name))
     ),
-    h("div", { class: "months" }, [1, 2, 3].map(month))
+    h("div", { class: "months" }, months.filter((m) => m >= now).map(month)),
+    earlier.length
+      ? h(
+          "details",
+          null,
+          h("summary", { text: "Earlier months" }),
+          h("div", { class: "months" }, earlier.reverse().map(month))
+        )
+      : null
   ];
 }
