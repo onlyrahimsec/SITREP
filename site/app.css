@@ -1580,6 +1580,11 @@ td {
   .opening .lead {
     max-width: 32ch;
   }
+  .keeper {
+    max-width: 14rem;
+    align-items: start;
+    line-height: 1.4;
+  }
   .scene {
     mask-image: radial-gradient(24rem 20rem at calc(var(--side) + 11rem) 13rem, transparent 62%, #000);
   }
@@ -1611,6 +1616,17 @@ td {
   }
   .pick {
     position: static;
+  }
+}
+@media (min-width: 60.0625rem) and (max-width: 75rem) and (orientation: landscape) {
+  .opening .board {
+    width: 93%;
+    margin-left: 7%;
+  }
+}
+@media (min-width: 60.0625rem) and (max-width: 68rem) and (orientation: landscape) {
+  .opening .lead {
+    max-width: 27ch;
   }
 }
 @media (min-width: 47.5625rem) and (max-width: 80rem) {
@@ -1692,6 +1708,9 @@ td {
   }
   .opening .lead {
     max-width: 52ch;
+  }
+  .keeper {
+    max-width: none;
   }
   .briefing {
     grid-template-columns: minmax(0, 1fr);
