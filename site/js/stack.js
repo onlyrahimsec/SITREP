@@ -207,7 +207,7 @@ export function stack({ key, list, state, loaded, now, narrow }) {
     el.style.setProperty("--ring", y.toFixed(1) + "px");
     el.style.setProperty("--now", place(y)["--y"]);
     for (const list of marks)
-      list.forEach((mark, i) => mark.classList.toggle("covered", Math.abs(hours[i].y - y) < 22)); // the ring stands on it
+      list.forEach((mark, i) => mark.classList.toggle("covered", Math.abs(hours[i].y - y) < 38)); // the clock stands there
     const so = done + " of " + count(plates.length, "job") + " done";
     left.textContent = !loaded
       ? "\u00a0"
