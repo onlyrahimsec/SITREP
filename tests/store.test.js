@@ -45,7 +45,7 @@ test("a tick is one commit, and a change from another device is kept", async () 
   await settled();
   act({ op: "done", id: "2027-01-05:post" });
   await sent();
-  assert.deepEqual(world.commits, ["Day 45: Post, Following up on an application"]);
+  assert.deepEqual(world.commits, ["Day 5: Post, Following up on an application"]);
 
   const other = { ...world.record(), labs: { base: 9, log: {} } };
   world.files.set("data/state.json", { text: JSON.stringify(other), sha: "phone" });
@@ -73,7 +73,20 @@ test("a slip taken back at once is no commit, and three clicks on a counter are 
   assert.equal(store.state.done["2027-01-05:site"].at, "2027-01-05T08:00:00Z"); // the first time stays
   for (const n of [1, 2, 3]) act({ op: "count", id: "2027-01-05:comment", n });
   await sent();
-  assert.deepEqual(world.commits, ["Day 45: Comment on 5 posts, 3 of 5"]);
+  assert.deepEqual(world.commits, ["Day 5: Comment on 5 posts, 3 of 5"]);
+});
+
+test("a milestone is one commit, and one taken back at once is none", async () => {
+  const world = github({ started: "2027-01-05" });
+  await load();
+  await settled();
+  act({ op: "aim", key: "aim-a1b2c3d4", title: "Typed in the wrong window", day: null });
+  act({ op: "drop", id: "aim-a1b2c3d4" });
+  assert.equal(store.waiting, 0);
+  act({ op: "aim", key: "aim-e5f6g7h8", title: "Solve 20 labs", day: "2027-01-12" });
+  await sent();
+  assert.deepEqual(world.commits, ["New milestone: Solve 20 labs, by 12 January 2027"]);
+  assert.equal(world.record().aims[0].title, "Solve 20 labs");
 });
 
 test("undo takes the last change back until it has left", async () => {
@@ -89,17 +102,17 @@ test("undo takes the last change back until it has left", async () => {
   assert.ok(!undo()); // one step only
   mock.timers.tick(PAUSE / 2);
   await settled();
-  assert.deepEqual(world.commits, ["Day 45: Post, Following up on an application"]);
+  assert.deepEqual(world.commits, ["Day 5: Post, Following up on an application"]);
   await sent();
-  assert.deepEqual(world.commits.slice(1), ["Day 45: Comment on 5 posts, 2 of 5"]);
+  assert.deepEqual(world.commits.slice(1), ["Day 5: Comment on 5 posts, 2 of 5"]);
 
   act({ op: "undo", id: "2027-01-05:post" }); // later the job itself is opened again, with a commit of its own
   act({ op: "done", id: "2027-01-05:site" });
   await sent();
   assert.ok(!undo());
   assert.deepEqual(world.commits.slice(2), [
-    "Day 45: Reopen, Post, Following up on an application",
-    "Day 45: Daily update for Career Crackerz"
+    "Day 5: Reopen, Post, Following up on an application",
+    "Day 5: Daily update for Career Crackerz"
   ]);
 });
 
@@ -136,7 +149,7 @@ test("the log of a closed day is written once", async () => {
   await load();
   await settled();
   assert.ok(world.files.get("log/2027-01-05.md").text.includes("- [x] Post: Following up on an application"));
-  assert.deepEqual(world.commits, ["SITREP 045: 1 of 9 jobs done by 10 PM in Dhaka"]);
+  assert.deepEqual(world.commits, ["SITREP 005: 1 of 9 jobs done by 10 PM in Dhaka"]);
   act({ op: "done", id: "2027-01-06:post" });
   await sent();
   assert.equal(world.commits.filter((message) => message.startsWith("SITREP")).length, 1);
