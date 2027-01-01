@@ -2,7 +2,7 @@
   "name": "sitrep",
   "private": true,
   "type": "module",
-  "description": "My public 90-day plan and daily record as a penetration tester",
+  "description": "My daily to-do list and milestones as a penetration tester, in public",
   "license": "MIT",
   "scripts": {
     "dev": "node scripts/serve.js",
