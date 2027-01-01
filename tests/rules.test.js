@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { score, canGoLight, listOf, EMPTY, LIGHT } from "../site/js/engine.js";
+import { score, canGoLight, levelAt, listOf, EMPTY, LEVELS, LIGHT } from "../site/js/engine.js";
 import { apply } from "../site/js/ops.js";
 import { tasksFor } from "../site/js/plan/index.js";
 import { START } from "../site/js/dates.js";
@@ -41,6 +41,16 @@ test("a missed job comes back for three days, a comment for one, and then it is 
   assert.ok(score(record, time("2027-01-05T10:00:00")).lost.some((t) => t.day === START));
 });
 
+test("the count, the streak and the levels go on after the planned months", () => {
+  const days = range(200),
+    s = score(doneOn(days), time("2027-07-19T21:00:00"));
+  assert.equal(days[199], "2027-07-19");
+  assert.equal(Object.keys(s.days).length, 200);
+  assert.equal(s.streak, 200 - 6); // both Eids are days off
+  assert.ok(s.toNext > 0 && s.levelName.startsWith("Prestige"));
+  assert.deepEqual(levelAt(LEVELS.length), [LEVELS[LEVELS.length - 1][0] + 2500, "Prestige 1"]);
+});
+
 test("nothing counts before the first day", () => {
   assert.equal(score(EMPTY, time("2027-01-09T10:00:00")).penalty, 0);
   assert.equal(score({ ...EMPTY, started: "2027-01-09" }, time("2027-01-09T10:00:00")).overdue.length, 0);
@@ -69,7 +79,7 @@ test("light duty can be taken back until its first job is done", () => {
   const light = apply(start, { op: "light" }, now).state,
     back = apply(light, { op: "full" }, now);
   assert.deepEqual(back.state, start);
-  assert.equal(back.message, "Day 45: Back to the full list");
+  assert.equal(back.message, "Day 5: Back to the full list");
   assert.ok(canGoLight(back.state, "2027-01-05"));
   const worked = apply(light, { op: "done", id: "2027-01-05:lpost" }, now).state;
   assert.throws(() => apply(worked, { op: "full" }, now));
