@@ -84,23 +84,24 @@ const toCompany = (key) => (key > PLANNED ? diff(PLANNED, key) % 2 === 0 : TO_CO
 const PEOPLE = ["post", "site", "comment", "apply", "dm", "recruiter", "connect", "follow", "ask", "metrics"];
 const SHIFTS = {
   normal: [
-    ["3 PM", "Study", ["study"]],
-    ["4:45 PM", "Practice out loud", ["session"]],
-    ["6:15 PM", "Evening", null] // everything else
+    ["15:00", "3 PM", "Study", ["study"]],
+    ["16:45", "4:45 PM", "Practice out loud", ["session"]],
+    ["18:15", "6:15 PM", "Evening", null] // everything else
   ],
   ramadan: [
-    ["10 AM", "People", PEOPLE],
-    ["2:30 PM", "Study", ["study"]],
-    ["4:45 PM", "Practice out loud", ["session"]],
-    ["After iftar", "Evening", null]
+    ["10:00", "10 AM", "People", PEOPLE],
+    ["14:30", "2:30 PM", "Study", ["study"]],
+    ["16:45", "4:45 PM", "Practice out loud", ["session"]],
+    ["18:45", "After iftar", "Evening", null]
   ]
 };
 export function shiftsOf(key, list) {
   const shifts = SHIFTS[mode(key)];
   if (!shifts || list.length < 3) return [{ time: "", name: "", jobs: list }];
-  const named = shifts.flatMap(([, , kinds]) => kinds || []);
+  const named = shifts.flatMap(([, , , kinds]) => kinds || []);
   return shifts
-    .map(([time, name, kinds]) => ({
+    .map(([start, time, name, kinds]) => ({
+      start,
       time,
       name,
       jobs: list.filter((t) => (kinds ? kinds.includes(t.kind) : !named.includes(t.kind)))
