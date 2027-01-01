@@ -98,11 +98,11 @@ const SHIFTS = {
 export function shiftsOf(key, list) {
   const shifts = SHIFTS[mode(key)];
   if (!shifts || list.length < 3) return [{ time: "", name: "", jobs: list }];
-  const named = shifts.flatMap(([, , , kinds]) => kinds || []);
+  const named = shifts.flatMap(([, , , kinds]) => kinds || []),
+    long = list.some((t) => t.sitting); // a practice exam takes until 5 PM
   return shifts
     .map(([start, time, name, kinds]) => ({
-      start,
-      time,
+      ...(long && kinds?.includes("session") ? { start: "17:05", time: "5:05 PM" } : { start, time }),
       name,
       jobs: list.filter((t) => (kinds ? kinds.includes(t.kind) : !named.includes(t.kind)))
     }))
