@@ -1,7 +1,7 @@
 // Turns the plan into the list of any one day. The site, the reminders and the tests all use this function.
 // Names, companies and message texts are kept out of here on purpose: the list says "Message one recruiter", never who.
-import { START, END, EXAM, dow, diff, addDays, mode, challengeDay } from "../dates.js";
-import { postOn, TYPE } from "./posts.js";
+import { START, PLANNED, EXAM, dow, addDays, daysOf, mode, challengeDay } from "../dates.js";
+import { postOf, TYPE } from "./posts.js";
 import { studyOn } from "./study.js";
 
 // One extra job on a set day: [kind, title, xp, minutes]
@@ -21,8 +21,10 @@ const EXTRA = {
   "2027-03-14": ["setup", "Set up Burp Suite Professional", 15, 10],
   "2027-03-20": ["proof", "Update my portfolio and CV", 35, 60],
   "2027-03-27": ["proof", "One Hack The Box machine, with a short report", 45, 90],
-  "2027-03-31": ["metrics", "Add up the 90 days", 30, 30]
+  "2027-03-31": ["metrics", "Add up the first three months", 30, 30]
 };
+const SATURDAY = ["proof", "One Hack The Box machine", 45, 90]; // after the planned days
+const extraOn = (key) => EXTRA[key] || (key > PLANNED && dow(key) === 6 ? SATURDAY : null);
 
 // One bigger objective for each week, Sunday to Saturday, due on the Saturday.
 export const GOALS = {
@@ -33,13 +35,13 @@ export const GOALS = {
   "2027-01-30": "24 labs in one week",
   "2027-02-06": "8 applications, each written for the role",
   "2027-02-13": "A Ramadan routine that holds",
-  "2027-02-20": "Publish the Day 90 document",
+  "2027-02-20": "Publish the Career Crackerz document",
   "2027-02-27": "Go back to 10 people with something new",
   "2027-03-06": "Close in on 203 labs",
   "2027-03-13": "Eid with my family",
   "2027-03-20": "Pass a practice exam",
   "2027-03-27": "Sit the BSCP exam",
-  "2027-04-03": "Write the 90-day report"
+  "2027-04-03": "Write up the first three months"
 };
 export const goalOf = (key) => {
   const saturday = addDays(key, 6 - dow(key));
@@ -47,7 +49,7 @@ export const goalOf = (key) => {
   return {
     id: "goal:" + saturday,
     kind: "goal",
-    day: saturday > END ? END : saturday,
+    day: saturday,
     title: GOALS[saturday],
     xp: 100,
     sticky: true
@@ -66,18 +68,19 @@ const ON = {
   review: [6]
 };
 
+// The jobs of a day. Up to PLANNED most of them were written for that day, after it the week repeats itself.
 export function tasksFor(key) {
-  if (key < START || key > END) return [];
+  if (key < START) return [];
   const d = dow(key),
     ramadan = mode(key) === "ramadan",
     rest = mode(key) === "rest";
-  const post = postOn.get(key),
+  const post = postOf(key),
     study = studyOn(key),
     examWeek = key >= addDays(EXAM, -3) && key <= EXAM;
   const out = [];
   const add = (kind, title, xp, min, more = {}) =>
     out.push({ id: key + ":" + kind, day: key, kind, title, xp, min, core: false, ...more });
-  const extra = () => EXTRA[key] && add(...EXTRA[key]);
+  const extra = () => extraOn(key) && add(...extraOn(key));
 
   if (key === EXAM) {
     add("study", study.topic, 300, 240, { core: true }); // nothing else that day
@@ -101,7 +104,7 @@ export function tasksFor(key) {
   }
   extra();
   if (ON.metrics.includes(d)) add("metrics", "Write down this week's LinkedIn numbers", 10, 5);
-  const next = postOn.get(addDays(key, 1));
+  const next = postOf(addDays(key, 1));
   if (next && next.type === "doc") add("slides", "Make the slides for tomorrow's document", 30, ramadan ? 35 : 45);
   if (study) {
     const labs = study.labs && [4, 5, 6].includes(d) ? Math.max(1, study.labs - 1) : study.labs;
@@ -119,4 +122,4 @@ export function tasksFor(key) {
 }
 
 export const CARRY = { comment: 1, reply: 1, site: 1 }; // days a missed job keeps coming back, 3 for the rest
-export const allDays = () => Array.from({ length: diff(START, END) + 1 }, (_, i) => addDays(START, i));
+export const plannedDays = () => daysOf(START, PLANNED);
