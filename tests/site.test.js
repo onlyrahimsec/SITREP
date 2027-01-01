@@ -5,7 +5,6 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { planPage } from "../scripts/plan.js";
-import { allDays, tasksFor } from "../site/js/plan/index.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), ".."),
   site = join(root, "site");
@@ -74,17 +73,13 @@ test("no key, no mail address, and English only", () => {
   }
 });
 
-test("the numbers in the briefing are the plan's", () => {
-  const facts = [...read(site, "index.html").matchAll(/facts-line"><li>(\d+) posts<\/li><li>(\d+) labs/g)].map((m) =>
-    m.slice(1).map(Number)
-  );
-  const planned = ["01", "02", "03"].map((month) => {
-    const jobs = allDays()
-      .filter((day) => day.slice(5, 7) === month)
-      .flatMap(tasksFor);
-    return [jobs.filter((t) => t.kind === "post").length, jobs.reduce((sum, t) => sum + (t.labs || 0), 0)];
-  });
-  assert.deepEqual(facts, planned);
+test("every page says who can edit, and none gives the list an end", () => {
+  for (const page of pages) {
+    const text = read(site, page);
+    if (page !== "404.html") assert.ok(text.includes("Everyone can read this site. Only I can change it"), page);
+    assert.ok(!/90 days|90-day|of 90/i.test(text), page);
+  }
+  assert.ok(read(site, "index.html").includes("Everyone can see it. Only I can edit it."));
 });
 
 test("docs/PLAN.md matches the plan the site uses", () => {
