@@ -47,12 +47,12 @@ test("a tick is one commit, and a change from another device is kept", async () 
   await sent();
   assert.deepEqual(world.commits, ["Day 5: Post, Following up on an application"]);
 
-  const other = { ...world.record(), labs: { base: 9, log: {} } };
+  const other = { ...world.record(), count: { "2027-01-05:comment": 2 } };
   world.files.set("data/state.json", { text: JSON.stringify(other), sha: "phone" });
   act({ op: "done", id: "2027-01-05:site" });
   await sent();
   assert.ok(world.record().done["2027-01-05:site"] && world.record().done["2027-01-05:post"]);
-  assert.equal(world.record().labs.base, 9);
+  assert.equal(world.record().count["2027-01-05:comment"], 2);
 });
 
 test("a slip taken back at once is no commit, and three clicks on a counter are one", async () => {
@@ -149,7 +149,7 @@ test("the log of a closed day is written once", async () => {
   await load();
   await settled();
   assert.ok(world.files.get("log/2027-01-05.md").text.includes("- [x] Post: Following up on an application"));
-  assert.deepEqual(world.commits, ["SITREP 005: 1 of 9 jobs done by 10 PM in Dhaka"]);
+  assert.deepEqual(world.commits, ["SITREP 005: 1 of 10 jobs done by 10 PM in Dhaka"]);
   act({ op: "done", id: "2027-01-06:post" });
   await sent();
   assert.equal(world.commits.filter((message) => message.startsWith("SITREP")).length, 1);
