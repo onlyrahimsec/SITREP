@@ -2,7 +2,7 @@
 import { h, link, button, band, calm } from "../dom.js";
 import { LANDING, board } from "../board.js";
 import { sparks } from "../lock.js";
-import { job, ownJob } from "./job.js";
+import { job, ownJob, shifts } from "./job.js";
 import { record, latest } from "./record.js";
 import { lineOf } from "../lines.js";
 import { HOME } from "../repo.js";
@@ -195,11 +195,7 @@ function orders(ctx, list) {
     note,
     [
       list.length
-        ? h(
-            "ul",
-            { class: "jobs" },
-            list.map((t) => job(t, { ...ctx, mine: owner }, { next: owner && t === first }))
-          )
+        ? shifts(key, ctx, list, (t) => job(t, { ...ctx, mine: owner }, { next: owner && t === first }))
         : h("p", { class: "muted", text: "No orders today. Stand down." }),
       owner ? ownJob(act, key, "Add a job for today. Everyone can read it.") : null
     ],

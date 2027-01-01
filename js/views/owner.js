@@ -90,20 +90,7 @@ function locked({ reload, draw }) {
   ];
 }
 
-function settings({ state, act, draw, reload }) {
-  const base = h("input", {
-    id: "base",
-    type: "number",
-    min: 0,
-    max: 400,
-    inputmode: "numeric",
-    value: state.labs.base || 0,
-    "aria-label": "Labs solved before the plan"
-  });
-  const saveBase = (e) => {
-    e.preventDefault();
-    act({ op: "base", n: Math.round(Number(base.value) || 0) });
-  };
+function settings({ state, draw, reload }) {
   const notify = async () => {
     const on = !isOn();
     if (!(await turn(on))) return toast("Chrome did not allow notifications for this site", true);
@@ -121,13 +108,6 @@ function settings({ state, act, draw, reload }) {
   };
   return [
     h("p", { class: "lead", text: "Signed in. Today's orders can be ticked, and every tick is a commit." }),
-    h(
-      "section",
-      null,
-      h("h2", { text: "Labs solved before the plan" }),
-      h("p", { class: "muted", text: "Apprentice and Practitioner labs together, from the PortSwigger dashboard." }),
-      h("form", { class: "row", onsubmit: saveBase }, base, h("button", { class: "btn small", text: "Save" }))
-    ),
     can()
       ? h(
           "section",
@@ -135,7 +115,7 @@ function settings({ state, act, draw, reload }) {
           h("h2", { text: "Desktop notifications" }),
           h("p", {
             class: "muted",
-            text: "Three a day, while the site is open in a pinned tab: 9 AM, 7 PM and 9:30 PM. In Ramadan 10 AM, 7 PM and 9 PM."
+            text: "Three a day, while the site is open in a pinned tab: 3 PM, 7 PM and 9:30 PM. In Ramadan 10 AM, 7 PM and 9 PM."
           }),
           button(isOn() ? "Turn off" : "Turn on", notify)
         )

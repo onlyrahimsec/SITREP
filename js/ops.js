@@ -2,11 +2,13 @@
 // apply() checks it and returns the new record with the commit message, or throws.
 import { addDays, dayKey, label, nice } from "./dates.js";
 import { tasksFor, goalOf } from "./plan/index.js";
+import { LABS, labsOn } from "./plan/labs.js";
 import { EMPTY, LIGHT, aimsOf, canGoFull, canGoLight } from "./engine.js";
 
 const DAY = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const OWN = /^own-[a-z0-9]{8}$/;
 const AIM = /^aim-[a-z0-9]{8}$/;
+const LAB = /^lab:[1-9]\d{0,2}$/;
 const AHEAD = 366, // how many days ahead a job can be planned
   MOST = 5000; // jobs and milestones of my own
 const POST = /^https:\/\/(www\.)?linkedin\.com\/(posts|feed\/update|pulse)\/[\w%:.,~()/-]{3,300}$/;
@@ -34,6 +36,10 @@ export function find(state, id) {
   if (id.startsWith("goal:")) return DAY.test(id.slice(5)) ? goalOf(id.slice(5)) : null;
   if (id.startsWith("aim")) return aimsOf(state).all.find((aim) => aim.id === id) || null;
   if (OWN.test(id)) return state.own.find((t) => t.id === id) || null;
+  if (LAB.test(id)) {
+    const lab = LABS[Number(id.slice(4)) - 1];
+    return lab ? { ...lab, kind: "lab", title: "Lab " + lab.no + ", " + lab.title } : null;
+  }
   const day = id.slice(0, 10);
   return DAY.test(day) ? [...tasksFor(day), ...LIGHT(day)].find((t) => t.id === id) || null : null;
 }
@@ -52,9 +58,22 @@ export function apply(raw, op, now) {
   const on = task && !big ? label(task.day) + ": " : "";
   const name = task ? (task.kind === "post" ? "Post, " + task.title : task.title) : "";
   const what = task && task.kind === "aim" ? "Milestone" : "Weekly objective";
+  // A study job and its labs go together. The last lab closes the job, and the job ticked on its own means all of its labs.
+  const labs = task ? labsOn(task.day) : [],
+    study = task ? task.day + ":study" : "",
+    when = (id) => (s.done[id] || {}).at;
   const finish = () => {
     s.done[op.id] = { at };
-    if (task.kind === "study" && task.labs) s.labs.log[task.day] = task.labs;
+    if (task.kind === "study" && !labs.some((lab) => s.done[lab.id])) for (const lab of labs) s.done[lab.id] = { at };
+    if (task.kind === "lab" && !s.done[study] && labs.every((lab) => s.done[lab.id])) s.done[study] = { at };
+  };
+  const reopen = () => {
+    const then = when(op.id);
+    delete s.done[op.id];
+    delete s.count[op.id];
+    const together = labs.filter((lab) => then && when(lab.id) === then); // ticked by the same click
+    if (task.kind === "study") for (const lab of together) delete s.done[lab.id];
+    if (task.kind === "lab" && !together.length && when(study) === then) delete s.done[study];
   };
 
   switch (op.op) {
@@ -65,9 +84,7 @@ export function apply(raw, op, now) {
       if (!s.done[op.id]) finish();
       return saved(big ? what + " reached: " + name : on + name);
     case "undo":
-      delete s.done[op.id];
-      delete s.count[op.id];
-      if (task.kind === "study") delete s.labs.log[task.day];
+      reopen();
       return saved(big ? what + " reopened: " + name : on + "Reopen, " + name);
     case "count": {
       if (!task.need) throw new Error("no counter");
@@ -78,10 +95,6 @@ export function apply(raw, op, now) {
       else if (!s.done[op.id]) finish();
       return saved(on + name + ", " + n + " of " + task.need);
     }
-    case "labs":
-      if (task.kind !== "study") throw new Error("not a study job");
-      s.labs.log[task.day] = whole(op.n, 30);
-      return saved(on + op.n + (op.n === 1 ? " lab" : " labs") + " done");
     case "link": {
       const url = op.url === "" ? "" : postLink(op.url);
       if (task.kind !== "post" || url === null) throw new Error("not a LinkedIn post");
@@ -92,9 +105,6 @@ export function apply(raw, op, now) {
       if (task.kind !== "post") throw new Error("not a post");
       s.posts[task.day] = { ...s.posts[task.day], imp: whole(op.imp, 1e7), views: whole(op.views, 1e6) };
       return saved(on + "Add how far the post went");
-    case "base":
-      s.labs.base = whole(op.n, 400);
-      return saved("Labs solved before Day 1: " + op.n);
     case "light":
       if (!canGoLight(s, today)) throw new Error("once in seven days");
       s.light[today] = at;

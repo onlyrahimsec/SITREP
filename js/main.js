@@ -4,6 +4,7 @@ import { PAUSE, store, load, act as send, flush, listen, undo } from "./store.js
 import { current, isSealed } from "./key.js";
 import { score } from "./engine.js";
 import { nudge } from "./nudge.js";
+import { LABS_NEEDED } from "./plan/study.js";
 import { START, at, dayKey, count } from "./dates.js";
 import * as home from "./views/home.js";
 import * as today from "./views/today.js";
@@ -28,9 +29,7 @@ const SAID = {
   drop: "Removed",
   link: "Link saved",
   reach: "Numbers saved",
-  metrics: "Numbers saved",
-  labs: "Labs saved",
-  base: "Labs saved"
+  metrics: "Numbers saved"
 };
 function act(op) {
   const before = score(store.state, clockNow());
@@ -42,7 +41,9 @@ function act(op) {
       ? "New level: " + after.levelName
       : points
         ? (points > 0 ? "+" : "") + points + " points"
-        : SAID[op.op] || "Saved";
+        : after.labs !== before.labs
+          ? after.labs + " of " + LABS_NEEDED + " labs"
+          : SAID[op.op] || "Saved";
   toast(text, false, () => toast(undo() ? "Taken back" : "It is already saved. Use Undo beside the job."), PAUSE);
   return true;
 }

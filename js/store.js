@@ -117,7 +117,7 @@ function show() {
 
 // Two changes to the same thing that have not left yet: a tick and its undo cancel out, a new number replaces the old one.
 const OPPOSITE = { done: "undo", undo: "done", light: "full", full: "light" },
-  NUMBER = new Set(["count", "labs", "reach", "link", "base", "metrics"]);
+  NUMBER = new Set(["count", "reach", "link", "metrics"]);
 function add(op) {
   const mine = (w) => w !== sending;
   if (op.op === "drop" && waiting.some((w) => mine(w) && w.key === op.id)) {

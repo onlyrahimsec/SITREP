@@ -1,7 +1,7 @@
 // Every day on a calendar, one month at a time, with no last one. A day opens its orders, and has its own address:
 // campaign#2027-01-05
 import { h, button } from "../dom.js";
-import { job, ownJob } from "./job.js";
+import { job, ownJob, shifts } from "./job.js";
 import { board } from "../board.js";
 import { aimsOf, listOf } from "../engine.js";
 import { postOf, TYPE } from "../plan/posts.js";
@@ -78,10 +78,8 @@ function orders(ctx) {
         note +
         (post ? " Post type: " + TYPE[post.type].name.toLowerCase() + "." : "")
     }),
-    h(
-      "ul",
-      { class: "jobs" },
-      list.map((t) => job(t, { ...ctx, mine: owner, owner: owner && (picked === s.today || future) }, { future }))
+    shifts(picked, ctx, list, (t) =>
+      job(t, { ...ctx, mine: owner, owner: owner && (picked === s.today || future) }, { future })
     ),
     owner && picked >= s.today ? ownJob(act, picked, "Add a job to this day") : null
   );

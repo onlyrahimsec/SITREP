@@ -14,7 +14,6 @@ export const EMPTY = {
   light: {},
   own: [], // jobs I added to a day
   aims: [], // milestones I added
-  labs: { base: 0, log: {} },
   metrics: {},
   posts: {}
 };
@@ -163,7 +162,7 @@ export function score(raw, now) {
   while (xp >= levelAt(level + 1)[0]) level++;
   const [floor, levelName] = levelAt(level),
     next = levelAt(level + 1)[0];
-  const labs = (state.labs.base || 0) + Object.values(state.labs.log || {}).reduce((a, n) => a + n, 0);
+  const labs = Object.keys(state.done).filter((id) => id.startsWith("lab:")).length;
   const s = {
     today,
     begun,
@@ -206,7 +205,7 @@ export const MEDALS = [
   ["A year on the list", (s) => s.begun && dayNo(s.today) > 365]
 ];
 
-// What is still open today, for the header and the reminders.
+// What is still open today, for the home page and the reminders.
 export function openToday(raw, now) {
   const state = { ...EMPTY, ...raw },
     s = score(state, now),

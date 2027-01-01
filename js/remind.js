@@ -4,8 +4,8 @@ import { aimsOf, openToday, score, listOf, EMPTY } from "./engine.js";
 import { LABS_NEEDED } from "./plan/study.js";
 
 export const TIMES = {
-  normal: { "09:00": "morning", "19:00": "evening", "21:30": "last" },
-  ramadan: { "10:00": "morning", "19:00": "evening", "21:00": "last" },
+  normal: { "15:00": "start", "19:00": "evening", "21:30": "last" },
+  ramadan: { "10:00": "start", "19:00": "evening", "21:00": "last" },
   rest: {}
 };
 
@@ -31,7 +31,7 @@ export function compose(kind, state, now, url = "") {
     : "";
   const aim = aimsOf(state).now;
   let parts;
-  if (kind === "morning") {
+  if (kind === "start") {
     parts = [
       "Orders for " + label(s.today) + ": " + count(list.length, "job") + ", about " + span(minutes),
       jobs,
@@ -63,18 +63,21 @@ export function logOf(raw, day) {
   const state = { ...EMPTY, ...raw },
     end = deadline(day);
   const done = Object.fromEntries(Object.entries(state.done).filter(([, mark]) => Date.parse(mark.at) <= end));
-  const labs = { ...state.labs, log: Object.fromEntries(Object.entries(state.labs.log).filter(([d]) => d <= day)) };
-  const then = { ...state, done, labs },
+  const then = { ...state, done },
     list = listOf(then, day),
     finished = list.filter((t) => done[t.id]);
   if (!finished.length) return "";
-  const s = score(then, end);
+  const s = score(then, end),
+    line = ({ id }, text) => "- [" + (done[id] ? "x" : " ") + "] " + text;
   return (
     [
       "# SITREP " + reportNo(day) + ", " + nice(day) + " " + day.slice(0, 4),
       finished.length + " of " + count(list.length, "job") + " done by 10 PM in Dhaka.",
       list
-        .map((t) => "- [" + (done[t.id] ? "x" : " ") + "] " + (t.kind === "post" ? "Post: " : "") + t.title)
+        .flatMap((t) => [
+          line(t, (t.kind === "post" ? "Post: " : "") + t.title),
+          ...(t.labs || []).map((lab) => "  " + line(lab, "Lab " + lab.no + ", " + lab.title))
+        ])
         .join("\n"),
       "Charlie Mike: " + count(s.streak, "day") + ". Web security labs so far: " + s.labs + " of " + LABS_NEEDED + "."
     ].join("\n\n") + "\n"
