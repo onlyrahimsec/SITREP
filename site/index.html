@@ -4,17 +4,17 @@
     <meta charset="utf-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>RahimSec SITREP: 90 days toward a full-time pentest role</title>
-    <meta name="description" content="A daily situation report: the plan, what got done today, and what didn't. Every tick is a commit.">
+    <title>RahimSec SITREP: my daily to-do list, in public</title>
+    <meta name="description" content="What I plan, what I finish and what I miss, every day, one milestone at a time. Everyone can see it, only I can edit it.">
     <link rel="canonical" href="https://onlyrahimsec.github.io/SITREP/">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://onlyrahimsec.github.io/SITREP/">
-    <meta property="og:title" content="RahimSec SITREP: 90 days toward a full-time pentest role">
-    <meta property="og:description" content="A daily situation report: the plan, what got done today, and what didn't. Every tick is a commit.">
-    <meta property="og:image" content="https://onlyrahimsec.github.io/SITREP/brand/og.png">
+    <meta property="og:title" content="RahimSec SITREP: my daily to-do list, in public">
+    <meta property="og:description" content="What I plan, what I finish and what I miss, every day, one milestone at a time. Everyone can see it, only I can edit it.">
+    <meta property="og:image" content="https://onlyrahimsec.github.io/SITREP/brand/og.png?v=2">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="The RahimSec padlock beside the word SITREP, a daily situation report">
+    <meta property="og:image:alt" content="RahimSec SITREP. My daily to-do list and milestones, in public. Goal: a full-time pentest role">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#000000">
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -34,6 +34,7 @@
     <link rel="modulepreload" href="./js/nudge.js">
     <link rel="modulepreload" href="./js/ops.js">
     <link rel="modulepreload" href="./js/plan/index.js">
+    <link rel="modulepreload" href="./js/plan/milestones.js">
     <link rel="modulepreload" href="./js/plan/posts.js">
     <link rel="modulepreload" href="./js/plan/study.js">
     <link rel="modulepreload" href="./js/remind.js">
@@ -70,10 +71,11 @@
       <section class="hero opening">
         <div class="scene"></div>
         <div class="copy">
-          <h1><span>90 days.</span> <span>One mission.</span></h1>
-          <p class="lead">I’m Md Rahim Rahman, a penetration tester in Dhaka. From 1 January to 31 March 2027 I’m working toward a full-time role, and this is my situation report, every day.</p>
+          <h1><span>Every day.</span> <span>One mission.</span></h1>
+          <p class="lead">I’m Md Rahim Rahman, a penetration tester in Dhaka. This is my daily to-do list, in public: what I plan, what I finish and what I miss. The mission is a full-time role, one milestone at a time.</p>
           <p class="row"><a class="btn lime" href="./orders">Today’s orders</a><a class="btn" href="#briefing">Read the briefing</a></p>
           <p class="muted" id="now">&nbsp;</p>
+          <p class="keeper"><img src="./brand/mark.svg" alt="" width="16" height="22">Everyone can see it. Only I can edit it.</p>
         </div>
       </section>
       <section class="briefing" id="briefing">
@@ -82,32 +84,34 @@
           <ol class="steps-of-briefing">
             <li class="step" data-show="all">
               <h3>Why I built this</h3>
-              <p>In November I joined Career Crackerz, a 90-day challenge, to land a full-time penetration testing role. A plan that only I can see is easy to skip. So I wrote a list for every day before it began, and put all of it where anyone can look.</p>
-              <p>SITREP is military for situation report. I like those games, so the site talks like a briefing.</p>
+              <p>A to-do list that only I can see is easy to skip. So I put mine where anyone can look: the jobs of today, the ones I finished, and the ones I didn’t.</p>
+              <p>SITREP is short for situation report. I like military games, so the site talks like a briefing.</p>
             </li>
-            <li class="step" data-show="m1">
-              <h3>January: labs and proof</h3>
-              <p>Every day has a LinkedIn post, useful comments and study. The study is PortSwigger’s Web Security Academy, one topic after the other, from access control to command injection. Saturdays go to a Hack The Box machine or an open-source app in my own lab.</p>
-              <ul class="facts-line"><li>31 posts</li><li>91 labs</li></ul>
+            <li class="step" data-show="week">
+              <h3>Every day has a list</h3>
+              <p>Study, useful comments, and an answer to everyone who writes under my posts. Most days there is a LinkedIn post, and on weekdays a message or a job application. Saturdays go to a Hack The Box machine or an open-source app in my own lab.</p>
+              <p>The days ahead are planned before they come, and I can add a job to any of them.</p>
             </li>
-            <li class="step" data-show="m2">
-              <h3>February: Day 90 and Ramadan</h3>
-              <p>Day 90 of the challenge is 19 February. Ramadan should begin around the 9th, so the orders get shorter. The labs and the applications go on.</p>
-              <ul class="facts-line"><li>23 posts</li><li>52 labs</li></ul>
-            </li>
-            <li class="step" data-show="m3">
-              <h3>March: D-Day</h3>
-              <p>Two practice exams, three days off for Eid, and on 25 March the Burp Suite Certified Practitioner exam. If I don’t pass a practice exam first, the date moves. After it comes Hack The Box CPTS.</p>
-              <ul class="facts-line"><li>12 posts</li><li>33 labs</li></ul>
+            <li class="step" data-show="aim">
+              <h3>One milestone at a time</h3>
+              <p>I set one milestone, work toward it every day, and set the next one when I get there. This is the one I’m on:</p>
+              <p class="aim-now"><b id="aim">&nbsp;</b><span id="aim-day"></span></p>
+              <p>Behind all of them is one mission: a full-time penetration testing role.</p>
+              <p><a href="./objectives">All milestones</a></p>
             </li>
             <li class="step" data-show="week">
               <h3>The rules</h3>
-              <p>Orders close at 10 PM in Dhaka. A missed job comes back the next day and costs points every night. A day counts when the post, the comments and the study are done in time. Days in a row are called Charlie Mike, “continue mission”.</p>
+              <p>Orders close at 10 PM in Dhaka. A missed job comes back the next day and costs points every night. A day counts when the comments, the study and that day’s post are done in time. Days in a row are called Charlie Mike, “continue mission”.</p>
               <p><a href="./rules">All the rules</a></p>
             </li>
             <li class="step" data-show="all">
-              <h3>What you can check</h3>
-              <p>Every tick is a commit with a time on it. Every closed day gets a report, and the days I miss stay on the board. Who I write to, where I apply and anything about a client stay private.</p>
+              <h3>There is no last day</h3>
+              <p>Day 1 was 1 January 2027. I go on until I land the role, and after it too. The jobs on the list will change, the habit stays.</p>
+            </li>
+            <li class="step" data-show="all">
+              <h3>Open to read, mine to edit</h3>
+              <p>Everyone can open every page. Only I can change something: there are no accounts here, and saving takes a key that only I have. Every tick is a commit with a time on it, and the days I miss stay on the board.</p>
+              <p>Who I write to, where I apply and anything about a client stay private.</p>
               <p><a href="https://github.com/onlyrahimsec/SITREP/commits/main">See every commit</a></p>
             </li>
           </ol>
@@ -118,9 +122,9 @@
         <h2>Where to go from here</h2>
         <ul class="doors">
           <li><a href="./orders"><b>Orders</b><span>Today’s jobs, and the time left</span><span class="figure" id="door-orders"></span></a></li>
-          <li><a href="./campaign"><b>Campaign</b><span>All 90 days on a map and a calendar</span><span class="figure" id="door-campaign"></span></a></li>
+          <li><a href="./campaign"><b>Campaign</b><span>Every day on a map and a calendar</span><span class="figure" id="door-campaign"></span></a></li>
           <li><a href="./dispatches"><b>Dispatches</b><span>My LinkedIn posts, planned and published</span><span class="figure" id="door-dispatches"></span></a></li>
-          <li><a href="./objectives"><b>Objectives</b><span>Nine numbers to reach by 31 March</span><span class="figure" id="door-objectives"></span></a></li>
+          <li><a href="./objectives"><b>Objectives</b><span>My milestones, one at a time</span><span class="figure" id="door-objectives"></span></a></li>
           <li><a href="./rules"><b>Rules</b><span>Points, penalties and what the words mean</span><span class="figure"></span></a></li>
         </ul>
       </section>
@@ -131,7 +135,7 @@
       </section>
     </main>
     <footer>
-      <p>I tick these jobs myself, and every tick is a commit you can check. Names, companies and messages are never shown.</p>
+      <p>Everyone can read this site. Only I can change it, and every change is a commit you can check. Names, companies and messages are never shown.</p>
       <p class="row"><a href="https://github.com/onlyrahimsec/SITREP">Source</a><a href="https://www.linkedin.com/in/rahimsec">LinkedIn</a><a href="https://github.com/onlyrahimsec">GitHub</a><a href="./owner">Owner</a></p>
     </footer>
     <div id="toast" role="status" aria-live="polite"></div>
