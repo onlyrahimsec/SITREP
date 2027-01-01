@@ -75,7 +75,7 @@ export const POSTS = [
   ["2027-03-21", "proof", "From passing an exam to reviewing it"],
   ["2027-03-24", "short", "The day before the exam"],
   ["2027-03-26", "proof", "The day after the exam"],
-  ["2027-03-28", "proof", "What 4 hours taught me that 203 labs did not"],
+  ["2027-03-28", "proof", "What 4 hours taught me that 239 labs did not"],
   ["2027-03-31", "proof", "Three months, 9 targets, the result"]
 ];
 const postOn = new Map(POSTS.map(([day, type, topic]) => [day, { day, type, topic }]));
