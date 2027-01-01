@@ -6,7 +6,12 @@ export const LABS_NEEDED = LABS.length; // 64 Apprentice and 175 Practitioner la
 
 const SWIGGER = "https://portswigger.net/web-security/";
 export const MYSTERY = { url: SWIGGER + "mystery-lab-challenge", source: "PortSwigger's mystery lab challenge" };
-const PRACTICE = { url: SWIGGER + "certification/practice-exam", source: "PortSwigger's practice exam" },
+const PRACTICE = {
+    url: SWIGGER + "certification/practice-exam",
+    source: "PortSwigger's practice exam",
+    sitting: 120, // minutes in one go, so the session of that day comes after them
+    todo: "Two hours in one go, as in the exam. The half hour for my mistakes can wait for the evening."
+  },
   PATH = {
     url: "https://academy.hackthebox.com/path/preview/penetration-tester",
     source: "HTB's Penetration Tester path"
