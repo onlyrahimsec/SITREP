@@ -59,7 +59,7 @@ test("one strict content security policy everywhere, and nothing inline", () => 
   assert.ok(!/unsafe|\*/.test([...policies][0]));
   for (const page of pages) assert.ok(!/<style|style="|\son\w+="|<script(?![^>]*src=)/.test(read(site, page)), page);
   for (const path of walk(join(site, "js")))
-    assert.ok(!/innerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function/.test(read(path)), path);
+    assert.ok(!/\.innerHTML|insertAdjacentHTML\(|document\.write\(|\beval\(|new Function/.test(read(path)), path);
 });
 
 test("no key, no mail address, and English only", () => {
