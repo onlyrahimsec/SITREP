@@ -1,9 +1,23 @@
 // One job as a row. Visitors see what happened to it, I can tick it and add what came of it.
 import { h, link, button } from "../dom.js";
-import { count, clockOf, dayKey, nice, span } from "../dates.js";
+import { challengeDay, count, clockOf, dayKey, nice, span } from "../dates.js";
 import { LATE } from "../engine.js";
 
 export const nameOf = (t) => (t.kind === "post" ? "Post: " : "") + t.title;
+
+// A name for something I add, "own-3k9x0a7b"
+export const newKey = (kind) =>
+  kind + "-" + Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join("");
+
+// Adds a job to a day.
+export function ownJob(act, day, hint) {
+  const input = h("input", { id: "own", maxlength: 100, placeholder: hint, "aria-label": "Add a job" });
+  const submit = (e) => {
+    e.preventDefault();
+    if (input.value.trim()) act({ op: "own", key: newKey("own"), day, title: input.value });
+  };
+  return h("form", { class: "row own", onsubmit: submit }, input, h("button", { class: "btn small", text: "Add" }));
+}
 
 function status(t, { state, s }, { late, future }) {
   const mark = state.done[t.id];
@@ -19,7 +33,7 @@ function status(t, { state, s }, { late, future }) {
   return n ? n + " of " + t.need + " so far" : "Open";
 }
 
-function field(label, props) {
+export function field(label, props) {
   return h("label", null, h("span", { text: label }), h("input", props));
 }
 
@@ -75,9 +89,14 @@ function extras(t, { state, act }) {
     );
   }
   if (t.kind === "metrics" && t.day === dayKey(Date.now())) box.push(numbers(t, state, act));
-  if (t.own) box.push(button("Remove", () => act({ op: "drop", id: t.id }), "small quiet"));
+  if (t.own) box.push(remove(t, act));
   return box;
 }
+export const remove = (t, act) => {
+  const b = button("Remove", () => act({ op: "drop", id: t.id }), "small quiet");
+  b.setAttribute("aria-label", "Remove: " + t.title);
+  return b;
+};
 
 export const METRICS = [
   ["search", "Search appearances"],
@@ -148,6 +167,7 @@ export function job(t, ctx, { late = 0, future = false, next = false } = {}) {
     mine && !done
       ? [
           late ? h("span", { class: "owed", text: "Open for " + count(late, "day") }) : null,
+          t.kind === "site" ? h("span", { text: "Day " + challengeDay(t.day) + "/90" }) : null, // what to write there
           h("span", { text: span(t.min) }),
           h("span", { text: "+" + (late ? Math.round(t.xp * LATE) : t.xp) + " points" }),
           t.core && !late ? h("span", { class: "keep", text: "keeps Charlie Mike" }) : null
@@ -164,7 +184,7 @@ export function job(t, ctx, { late = 0, future = false, next = false } = {}) {
               })
             : null
         ];
-  const more = [pips, mine ? extras(t, ctx) : null].flat().filter(Boolean);
+  const more = [pips, mine ? extras(t, ctx) : owner && t.own ? remove(t, act) : null].flat().filter(Boolean);
   return h(
     "li",
     { class: "job" + (done ? " done" : "") + (late ? " late" : "") },
