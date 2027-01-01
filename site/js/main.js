@@ -95,7 +95,7 @@ function clock() {
     refresh(); // midnight in Dhaka: a new list, without a reload
     return;
   }
-  if (page === today) today.tick(now, day);
+  if (page && page.tick) page.tick(now, day);
   if (store.owner && store.loaded) nudge(store.state, now);
 }
 
