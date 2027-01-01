@@ -92,8 +92,12 @@ test("the day begins with the labs, and in Ramadan with people", () => {
   const order = (day) => shiftsOf(day, tasksFor(day)).map(({ time, jobs }) => time + ": " + jobs[0].kind);
   assert.deepEqual(order("2027-01-08"), ["3 PM: study", "4:45 PM: session", "6:15 PM: post"]);
   assert.deepEqual(order("2027-02-15"), ["10 AM: post", "2:30 PM: study", "4:45 PM: session", "After iftar: writeup"]);
-  for (const day of plannedDays())
-    assert.equal(shiftsOf(day, tasksFor(day)).flatMap(({ jobs }) => jobs).length, tasksFor(day).length, day);
+  for (const day of plannedDays()) {
+    const shifts = shiftsOf(day, tasksFor(day)),
+      starts = shifts.map(({ start }) => start).filter(Boolean);
+    assert.equal(shifts.flatMap(({ jobs }) => jobs).length, tasksFor(day).length, day);
+    assert.deepEqual(starts, [...starts].sort(), day); // the picture on the home page goes down from hour to hour
+  }
 });
 
 test("the work fits between 3 PM and 10 PM with an hour and a half to spare, and a Ramadan day is shorter", () => {
