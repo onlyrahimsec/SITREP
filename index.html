@@ -42,8 +42,8 @@
     <link rel="modulepreload" href="./js/remind.js">
     <link rel="modulepreload" href="./js/repo.js">
     <link rel="modulepreload" href="./js/solid.js">
+    <link rel="modulepreload" href="./js/stack.js">
     <link rel="modulepreload" href="./js/store.js">
-    <link rel="modulepreload" href="./js/title.js">
     <link rel="modulepreload" href="./js/views/campaign.js">
     <link rel="modulepreload" href="./js/views/dispatches.js">
     <link rel="modulepreload" href="./js/views/home.js">
@@ -70,15 +70,14 @@
       </div>
     </header>
     <main id="app" tabindex="-1">
-      <section class="hero opening">
-        <div class="scene"></div>
+      <section class="opening">
         <div class="copy">
-          <h1><span>Every day.</span> <span>One mission.</span></h1>
-          <p class="lead">I’m Md Rahim Rahman, a penetration tester in Dhaka. This is my daily to-do list, in public: what I plan, what I finish and what I miss. The mission is a full-time role, one milestone at a time.</p>
+          <h1>Track my way to a full-time pentest role</h1>
+          <p class="lead">I’m Md Rahim Rahman, a penetration tester in Dhaka. This is my daily to-do list, in public: what I plan, what I finish and what I miss.</p>
           <p class="row"><a class="btn lime" href="./orders">Today’s orders</a><a class="btn" href="#briefing">Read the briefing</a></p>
-          <p class="muted" id="now">&nbsp;</p>
           <p class="keeper"><img src="./brand/mark.svg" alt="" width="16" height="22">Everyone can see it. Only I can edit it.</p>
         </div>
+        <div class="today"></div>
       </section>
       <section class="briefing" id="briefing">
         <div>
@@ -91,8 +90,9 @@
             </li>
             <li class="step" data-show="week">
               <h3>Every day has a list</h3>
-              <p>Study, useful comments, and an answer to everyone who writes under my posts. Most days there is a LinkedIn post, and on weekdays a message or a job application. Saturdays go to a Hack The Box machine or an open-source app in my own lab.</p>
+              <p>Work starts at 3 PM with web security labs, each one chosen by name. At 4:45 PM I practise out loud for half an hour: interviews, explaining a bug, selling my work. The evening is for a LinkedIn post, useful comments, messages and job applications.</p>
               <p>The days ahead are planned before they come, and I can add a job to any of them.</p>
+              <p><a href="./objectives#training">The training plan, lab by lab</a></p>
             </li>
             <li class="step" data-show="aim">
               <h3>One milestone at a time</h3>
@@ -126,7 +126,7 @@
           <li><a href="./orders"><b>Orders</b><span>Today’s jobs, and the time left</span><span class="figure" id="door-orders"></span></a></li>
           <li><a href="./campaign"><b>Campaign</b><span>Every day on a map and a calendar</span><span class="figure" id="door-campaign"></span></a></li>
           <li><a href="./dispatches"><b>Dispatches</b><span>My LinkedIn posts, planned and published</span><span class="figure" id="door-dispatches"></span></a></li>
-          <li><a href="./objectives"><b>Objectives</b><span>My milestones, one at a time</span><span class="figure" id="door-objectives"></span></a></li>
+          <li><a href="./objectives"><b>Objectives</b><span>My milestones, and every lab on the way</span><span class="figure" id="door-objectives"></span></a></li>
           <li><a href="./rules"><b>Rules</b><span>Points, penalties and what the words mean</span><span class="figure"></span></a></li>
         </ul>
       </section>
