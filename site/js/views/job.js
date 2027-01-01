@@ -2,6 +2,7 @@
 import { h, link, button } from "../dom.js";
 import { challengeDay, count, clockOf, dayKey, nice, span } from "../dates.js";
 import { LATE } from "../engine.js";
+import { shiftsOf } from "../plan/index.js";
 
 export const nameOf = (t) => (t.kind === "post" ? "Post: " : "") + t.title;
 
@@ -26,11 +27,66 @@ function status(t, { state, s }, { late, future }) {
       day = dayKey(when);
     return "Done at " + clockOf(when) + (day === t.day ? "" : " on " + nice(day, false));
   }
-  if (future) return "Planned";
+  if (future) return span(t.min);
   if (late) return "Open for " + count(late, "day");
   if (t.day < s.today) return "Not done";
-  const n = state.count[t.id];
-  return n ? n + " of " + t.need + " so far" : "Open";
+  const n = t.labs ? solved(t, state) : state.count[t.id];
+  return n ? n + " of " + (t.need || t.labs.length) + " so far" : "Open";
+}
+const solved = (t, state) => t.labs.filter((lab) => state.done[lab.id]).length;
+
+// The box in front of a job or a lab. I can tick it, visitors see how it stands.
+function box(id, name, { state, act }, mine, look = "tick") {
+  const done = Boolean(state.done[id]);
+  if (!mine) return h("span", { class: look, "aria-hidden": "true" });
+  return h("button", {
+    type: "button",
+    class: look,
+    id: "k-" + id,
+    role: "checkbox",
+    "aria-checked": String(done),
+    "aria-label": name,
+    onclick: () => act({ op: done ? "undo" : "done", id })
+  });
+}
+
+// Labs by name, each with its own tick.
+const level = (lab) =>
+  (lab.mark === "easy" ? "Apprentice" : lab.mark === "exam" ? "Practitioner, named for the exam" : "Practitioner") +
+  (lab.read ? ", after " + lab.read + " minutes on the topic" : "");
+export const labList = (labs, ctx, mine) =>
+  h(
+    "ol",
+    { class: "labs" },
+    labs.map((lab) => {
+      const done = Boolean(ctx.state.done[lab.id]),
+        can = mine && lab.day <= ctx.s.today;
+      return h(
+        "li",
+        { class: done ? "done" : null },
+        box(lab.id, "Lab " + lab.no + ", " + lab.title, ctx, can, "tick small"),
+        h("span", { class: "no", text: lab.no }),
+        h(
+          "p",
+          null,
+          link(lab.url, lab.title),
+          " ",
+          h("span", { class: "muted", text: level(lab) + (done && !can ? ", solved" : "") })
+        )
+      );
+    })
+  );
+
+// What is inside a job: its labs, or what I watch, read or open for it.
+function inside(t, ctx, mine) {
+  if (t.labs) return labList(t.labs, ctx, mine);
+  if (!t.url && !t.todo) return null;
+  return h(
+    "div",
+    { class: "plan" },
+    t.url ? h("p", null, link(t.url, t.video || t.source), t.by ? ", " + t.by : null) : null,
+    t.todo ? h("p", { text: t.todo }) : null
+  );
 }
 
 export function field(label, props) {
@@ -40,7 +96,7 @@ export function field(label, props) {
 // What I can add once a job is done.
 function extras(t, { state, act }) {
   const post = state.posts[t.day] || {},
-    box = [];
+    more = [];
   if (t.kind === "post" && state.done[t.id]) {
     const submit = (e) => {
       e.preventDefault();
@@ -57,7 +113,7 @@ function extras(t, { state, act }) {
       value: value ?? "",
       placeholder: "0"
     });
-    box.push(
+    more.push(
       h(
         "form",
         { class: "fields", onsubmit: submit },
@@ -74,23 +130,9 @@ function extras(t, { state, act }) {
       )
     );
   }
-  if (t.kind === "study" && t.labs && state.done[t.id]) {
-    const n = state.labs.log[t.day] ?? t.labs,
-      set = (v) => act({ op: "labs", id: t.id, n: Math.max(0, Math.min(30, v)) });
-    box.push(
-      h(
-        "div",
-        { class: "row step" },
-        h("span", { text: "Labs solved" }),
-        button("-", () => set(n - 1), "small"),
-        h("b", { text: n }),
-        button("+", () => set(n + 1), "small")
-      )
-    );
-  }
-  if (t.kind === "metrics" && t.day === dayKey(Date.now())) box.push(numbers(t, state, act));
-  if (t.own) box.push(remove(t, act));
-  return box;
+  if (t.kind === "metrics" && t.day === dayKey(Date.now())) more.push(numbers(t, state, act));
+  if (t.own) more.push(remove(t, act));
+  return more;
 }
 export const remove = (t, act) => {
   const b = button("Remove", () => act({ op: "drop", id: t.id }), "small quiet");
@@ -135,17 +177,6 @@ export function job(t, ctx, { late = 0, future = false, next = false } = {}) {
     mine = owner && !future;
   const url = t.kind === "post" && (state.posts[t.day] || {}).url,
     n = done ? t.need : state.count[t.id] || 0;
-  const tick = mine
-    ? h("button", {
-        type: "button",
-        class: "tick",
-        id: "k-" + t.id,
-        role: "checkbox",
-        "aria-checked": String(done),
-        "aria-label": nameOf(t),
-        onclick: () => act({ op: done ? "undo" : "done", id: t.id })
-      })
-    : h("span", { class: "tick", "aria-hidden": "true" });
   const pips =
     t.need &&
     (mine || n > 0) &&
@@ -167,6 +198,7 @@ export function job(t, ctx, { late = 0, future = false, next = false } = {}) {
     mine && !done
       ? [
           late ? h("span", { class: "owed", text: "Open for " + count(late, "day") }) : null,
+          t.labs && solved(t, state) ? h("span", { text: solved(t, state) + " of " + t.labs.length }) : null,
           t.kind === "site" ? h("span", { text: "Day " + challengeDay(t.day) + "/90" }) : null, // what to write there
           h("span", { text: span(t.min) }),
           h("span", { text: "+" + (late ? Math.round(t.xp * LATE) : t.xp) + " points" }),
@@ -184,11 +216,13 @@ export function job(t, ctx, { late = 0, future = false, next = false } = {}) {
               })
             : null
         ];
-  const more = [pips, mine ? extras(t, ctx) : owner && t.own ? remove(t, act) : null].flat().filter(Boolean);
+  const more = [inside(t, ctx, mine), pips, mine ? extras(t, ctx) : owner && t.own ? remove(t, act) : null]
+    .flat()
+    .filter(Boolean);
   return h(
     "li",
     { class: "job" + (done ? " done" : "") + (late ? " late" : "") },
-    tick,
+    box(t.id, nameOf(t), ctx, mine),
     h(
       "p",
       { class: "name" },
@@ -199,3 +233,10 @@ export function job(t, ctx, { late = 0, future = false, next = false } = {}) {
     more.length ? h("div", { class: "more" }, more) : null
   );
 }
+
+// A day's list in the order of the day: labs from 3 PM, half an hour of practice, the rest in the evening.
+export const shifts = (key, { state }, list, row) =>
+  (state.light[key] ? [{ jobs: list }] : shiftsOf(key, list)).map(({ time, name, jobs }) => [
+    time ? h("h3", { class: "shift" }, time, h("span", { text: name })) : null,
+    h("ul", { class: "jobs" }, jobs.map(row))
+  ]);
