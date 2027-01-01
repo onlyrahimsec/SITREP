@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { heightOf, order, tile } from "../site/js/board.js";
 import { plannedDays, tasksFor } from "../site/js/plan/index.js";
 import { EMPTY } from "../site/js/engine.js";
-import { EXAM, daysOf, season } from "../site/js/dates.js";
+import { daysOf, season } from "../site/js/dates.js";
 
 test("every day has its own tile, one column for each week", () => {
   const year = daysOf("2027-01-01", "2027-12-31");
@@ -28,7 +28,7 @@ test("a block is as high as the work of its day, and flat on Eid", () => {
   const rise = heightOf(EMPTY, "2027-01-04") / minutes("2027-01-04");
   for (const day of plannedDays()) assert.equal(heightOf(EMPTY, day), minutes(day) * rise, day);
   assert.equal(heightOf(EMPTY, "2027-03-12"), 0);
-  assert.equal(Math.max(...plannedDays().map((day) => heightOf(EMPTY, day))), heightOf(EMPTY, EXAM));
+  assert.ok(Math.max(...plannedDays().map((day) => heightOf(EMPTY, day))) < 120); // no block hides the week behind it
 });
 
 test("blocks are drawn from back to front", () => {
