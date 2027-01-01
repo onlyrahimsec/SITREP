@@ -437,17 +437,6 @@ input::placeholder {
   margin: 0.125rem 0 0.16em -0.04em;
   white-space: nowrap;
 }
-.hero h1 small {
-  font-size: 0.36em;
-  font-weight: 600;
-  letter-spacing: 0;
-  color: var(--mute);
-  margin-left: 0.2em;
-}
-.hero .countdown small {
-  display: block;
-  margin: 0.25rem 0 0 0.1em;
-}
 .hero .lead {
   max-width: 40ch;
 }
@@ -532,6 +521,13 @@ input::placeholder {
 .opening .muted {
   margin-top: 1.25rem;
 }
+.keeper {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 0.75rem;
+  color: var(--soft);
+}
 .painted {
   font: 600 1000px var(--sign);
   fill: #7a7a7a;
@@ -568,10 +564,15 @@ input::placeholder {
   max-width: 48ch;
   text-wrap: pretty;
 }
-.facts-line {
-  display: flex;
-  gap: 2rem;
-  font: 600 1.5rem/1.3 var(--head);
+.step .aim-now {
+  display: grid;
+  gap: 0.25rem;
+}
+.step .aim-now b {
+  text-align: left;
+  font: 600 1.625rem/1.25 var(--head);
+  letter-spacing: -0.015em;
+  color: var(--lime);
 }
 .briefing-map {
   position: sticky;
@@ -585,25 +586,19 @@ input::placeholder {
 .briefing-map polygon {
   transition: fill 0.35s linear;
 }
-.briefing-map[data-show="m1"] .m1 > .top,
-.briefing-map[data-show="m2"] .m2 > .top,
-.briefing-map[data-show="m3"] .m3:not(.exam) > .top,
-.briefing-map[data-show="week"] .week > .top {
+.briefing-map[data-show="week"] .week > .top,
+.briefing-map[data-show="aim"] .aim > .top {
   fill: #fff;
 }
-.briefing-map[data-show="m1"] .m1 > .left,
-.briefing-map[data-show="m2"] .m2 > .left,
-.briefing-map[data-show="m3"] .m3:not(.exam) > .left,
-.briefing-map[data-show="week"] .week > .left {
+.briefing-map[data-show="week"] .week > .left,
+.briefing-map[data-show="aim"] .aim > .left {
   fill: #8f8f8f;
 }
-.briefing-map[data-show="m1"] .m1 > .right,
-.briefing-map[data-show="m2"] .m2 > .right,
-.briefing-map[data-show="m3"] .m3:not(.exam) > .right,
-.briefing-map[data-show="week"] .week > .right {
+.briefing-map[data-show="week"] .week > .right,
+.briefing-map[data-show="aim"] .aim > .right {
   fill: #5e5e5e;
 }
-.briefing-map[data-show="m3"] .exam polygon {
+.briefing-map[data-show="aim"] .aim polygon {
   stroke: var(--lime);
   stroke-width: 3;
 }
@@ -991,6 +986,20 @@ blockquote footer {
 .cal {
   scroll-margin-top: calc(var(--top) + 1.5rem);
 }
+.turn {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  margin-bottom: calc(var(--gap) * -0.6);
+}
+.turn .row {
+  gap: 0.5rem;
+}
+.pick .own {
+  margin-top: 1.25rem;
+}
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -1170,6 +1179,41 @@ blockquote footer {
 }
 
 /* Objectives and rules */
+.band[id] {
+  scroll-margin-top: calc(var(--top) + 2rem);
+}
+.milestones {
+  border-top: 1px solid var(--line);
+}
+.fields + .milestones {
+  margin-top: 2.5rem;
+}
+.milestones li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 2rem;
+  align-items: baseline;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.milestones .topic {
+  font: 600 1.375rem/1.35 var(--head);
+}
+.milestones .now .topic {
+  font-size: clamp(1.75rem, 3vw, 3rem);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.milestones .done .topic {
+  text-decoration: line-through;
+  text-decoration-color: var(--lime);
+  text-decoration-thickness: 2px;
+}
+.milestones .row {
+  grid-column: 1 / -1;
+  margin-top: 0.5rem;
+}
 .aims {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1864,6 +1908,9 @@ td {
   .study li {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+  }
+  .milestones li {
+    grid-template-columns: minmax(0, 1fr);
   }
   .blocks {
     grid-template-columns: repeat(2, minmax(0, 1fr));
