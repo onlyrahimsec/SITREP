@@ -1,5 +1,7 @@
 // What I plan to post on LinkedIn, one row per post: [date, type, topic].
 // Only the topics are public. The post itself is written on the day, from what really happened that day.
+import { PLANNED, dow } from "../dates.js";
+
 export const TYPE = {
   proof: { name: "Proof", xp: 40, min: 35 }, // a certificate, a tool, real numbers
   story: { name: "Story", xp: 40, min: 35 }, // one test, one mistake, one lesson
@@ -57,8 +59,8 @@ export const POSTS = [
   ["2027-02-15", "short", "One coupon, many times"],
   ["2027-02-16", "short", "GraphQL: hidden is not closed"],
   ["2027-02-17", "story", "Where AI helps in a pentest, and where it stops"],
-  ["2027-02-18", "short", "The day before Day 90"],
-  ["2027-02-19", "doc", "90 days, 9 numbers"],
+  ["2027-02-18", "short", "Career Crackerz: one day to go"],
+  ["2027-02-19", "doc", "The last day of Career Crackerz, in 9 numbers"],
   ["2027-02-21", "personal", "International Mother Language Day"],
   ["2027-02-24", "story", "Two servers, one request"],
   ["2027-02-26", "doc", "Request smuggling without the jargon"],
@@ -74,6 +76,17 @@ export const POSTS = [
   ["2027-03-24", "short", "The day before the exam"],
   ["2027-03-26", "proof", "The day after the exam"],
   ["2027-03-28", "proof", "What 4 hours taught me that 203 labs did not"],
-  ["2027-03-31", "proof", "90 days, 9 targets, the result"]
+  ["2027-03-31", "proof", "Three months, 9 targets, the result"]
 ];
-export const postOn = new Map(POSTS.map(([day, type, topic]) => [day, { day, type, topic }]));
+const postOn = new Map(POSTS.map(([day, type, topic]) => [day, { day, type, topic }]));
+
+// After the planned ones: three posts a week, and the weekday says which kind (0 is Sunday).
+const WEEKLY = {
+  0: ["proof", "One thing I finished this week"],
+  3: ["story", "One test, one mistake, one lesson"],
+  5: ["doc", "A short guide worth saving"]
+};
+export function postOf(day) {
+  const [type, topic] = (day > PLANNED && WEEKLY[dow(day)]) || [];
+  return postOn.get(day) || (type ? { day, type, topic } : null);
+}
