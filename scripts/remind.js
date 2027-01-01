@@ -3,7 +3,7 @@
 // WA_TEMPLATE for WhatsApp (Meta's Cloud API, with an approved template that has one {{1}} in its body).
 import { readFileSync } from "node:fs";
 import { compose, TIMES } from "../site/js/remind.js";
-import { dayKey, mode, planDay } from "../site/js/dates.js";
+import { dayKey, mode } from "../site/js/dates.js";
 
 const SITE = "https://onlyrahimsec.github.io/SITREP/orders";
 const now = Date.now(),
@@ -13,7 +13,7 @@ const now = Date.now(),
 // The workflow says which reminder it is, because GitHub can start it late. A run by hand sends the evening one.
 const kind = SCHEDULED ? TIMES[mode(today)][SCHEDULED] : "evening";
 const state = JSON.parse(readFileSync(new URL("../data/state.json", import.meta.url), "utf8"));
-const text = kind && planDay(today) ? compose(kind, state, now, SITE) : "";
+const text = kind ? compose(kind, state, now, SITE) : "";
 
 async function send(name, url, body, headers = {}) {
   const init = {
