@@ -1,15 +1,15 @@
 // The service record: a square for every day, the numbers, the medals and the latest posts.
 import { h, link } from "../dom.js";
-import { tasksFor, allDays } from "../plan/index.js";
-import { LABS_NEEDED } from "../plan/study.js";
+import { tasksFor } from "../plan/index.js";
 import { MAX_SHIELDS } from "../engine.js";
-import { MONTH, START, diff, dow, nice } from "../dates.js";
+import { daysOf, diff, dow, monthOf, nice, season } from "../dates.js";
 
-const weekOf = (day) => Math.floor((diff(START, day) + dow(START)) / 7) + 1;
 const title = (text, note) => h("div", { class: "title" }, h("h2", { text }), h("p", { class: "muted", text: note }));
 
-// One row for each month on a wide screen, one column for each week on a phone.
+// The three months around today: one row for each month on a wide screen, one column for each week on a phone.
 function squares({ s }) {
+  const { from, to, months } = season(s.today),
+    weekOf = (day) => Math.floor((diff(from, day) + dow(from)) / 7) + 1;
   const shade = (d) =>
     !d
       ? ""
@@ -26,7 +26,7 @@ function squares({ s }) {
                 : "l0";
   const about = (d) => nice(d, false) + (s.days[d] ? ": " + s.days[d].done + " of " + s.days[d].total + " done" : "");
   const square = (day) => {
-    const month = Number(day.slice(5, 7)),
+    const month = months.indexOf(day.slice(0, 7)) + 1,
       date = Number(day.slice(8));
     return h("a", {
       href: "./campaign#" + day,
@@ -40,10 +40,11 @@ function squares({ s }) {
   return h(
     "div",
     { class: "heat" },
-    [1, 2, 3].map((m) =>
-      h("span", { text: MONTH[m - 1], style: { "--month": m, "--from": weekOf("2027-0" + m + "-01") } })
-    ),
-    allDays().map(square)
+    months.map((month, i) => {
+      const first = month + "-01";
+      return h("span", { text: monthOf(first), style: { "--month": i + 1, "--from": weekOf(first) } });
+    }),
+    daysOf(from, to).map(square)
   );
 }
 
@@ -63,7 +64,7 @@ export function record(ctx) {
     ["Comments written", k.comment || 0],
     ["People messaged", (k.dm || 0) + (k.recruiter || 0)],
     ["Applications sent", k.apply || 0],
-    ["Labs of " + LABS_NEEDED, s.labs]
+    ["Milestones reached", k.aim || 0]
   ];
   return h(
     "section",
@@ -71,8 +72,8 @@ export function record(ctx) {
     title(
       "Service record",
       s.begun
-        ? "One square is one day. Brighter means more of that day's orders were done. On the board above, the height of a block is the work planned for its day, and the lit part is what got done."
-        : "One square is one day. The record starts on 1 January 2027 and runs to 31 March."
+        ? "One square is one day. Brighter means more of that day's orders were done. These are the three months around today, and the campaign has every day since 1 January 2027."
+        : "One square is one day. The record starts on 1 January 2027 and has no end date."
     ),
     squares(ctx),
     s.begun
@@ -88,7 +89,7 @@ export function record(ctx) {
           h(
             "ul",
             { class: "medals" },
-            s.milestones.map((m) => h("li", { class: m.got ? "got" : null, text: m.name }))
+            s.medals.map((m) => h("li", { class: m.got ? "got" : null, text: m.name }))
           )
         ]
       : null

@@ -3,7 +3,7 @@
 // it back without a trace. Without internet the changes wait here.
 import { apply } from "./ops.js";
 import { EMPTY } from "./engine.js";
-import { addDays, dayKey, deadline, END, START } from "./dates.js";
+import { addDays, dayKey, deadline, START } from "./dates.js";
 import { logOf } from "./remind.js";
 import * as repo from "./repo.js";
 import * as key from "./key.js";
@@ -120,8 +120,8 @@ const OPPOSITE = { done: "undo", undo: "done", light: "full", full: "light" },
   NUMBER = new Set(["count", "labs", "reach", "link", "base", "metrics"]);
 function add(op) {
   const mine = (w) => w !== sending;
-  if (op.op === "drop" && waiting.some((w) => mine(w) && w.op === "own" && w.key === op.id)) {
-    waiting = waiting.filter((w) => w.key !== op.id && w.id !== op.id); // a job of my own that nobody has seen yet
+  if (op.op === "drop" && waiting.some((w) => mine(w) && w.key === op.id)) {
+    waiting = waiting.filter((w) => w.key !== op.id && w.id !== op.id); // something I added that nobody has seen yet
     return;
   }
   const old = waiting.findLast((w) => w.id === op.id),
@@ -192,7 +192,7 @@ export async function flush(all = false) {
   }
 }
 
-// "SITREP 041: 5 of 5 jobs done by 10 PM in Dhaka"
+// "SITREP 001: 5 of 5 jobs done by 10 PM in Dhaka"
 const reportTitle = (text) => {
   const [title, , result] = text.split("\n");
   return title.slice(2).split(",")[0] + ": " + result.replace(/\.$/, "");
@@ -204,7 +204,7 @@ async function writeLogs() {
     last = now > deadline(today) ? today : addDays(today, -1);
   if (!saved.started || logsDone === last) return;
   const there = new Set(await repo.filesIn(key.current(), "log"));
-  for (let day = saved.started > START ? saved.started : START; day <= last && day <= END; day = addDays(day, 1)) {
+  for (let day = saved.started > START ? saved.started : START; day <= last; day = addDays(day, 1)) {
     const text = there.has(day + ".md") ? "" : logOf(saved, day);
     if (text) await repo.write(key.current(), "log/" + day + ".md", text, null, reportTitle(text));
   }

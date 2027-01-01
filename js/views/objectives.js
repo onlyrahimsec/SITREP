@@ -1,9 +1,11 @@
-// Where this is going: nine objectives, the training plan and one objective for each week.
-import { h, band } from "../dom.js";
+// Where this is going: my milestones, one at a time, then nine numbers, the training plan and one objective for each week.
+import { h, band, button } from "../dom.js";
 import { STUDY, CPTS, LABS_NEEDED } from "../plan/study.js";
 import { GOALS, goalOf } from "../plan/index.js";
+import { aimsOf } from "../engine.js";
 import { median } from "./dispatches.js";
-import { addDays, nice } from "../dates.js";
+import { field, newKey, remove } from "./job.js";
+import { addDays, count, countdown, dayKey, nice } from "../dates.js";
 
 // [what, start, now, target]
 export function targets(s, state) {
@@ -19,7 +21,7 @@ export function targets(s, state) {
   return [
     ["LinkedIn search appearances in a week", 216, week.search, 400],
     ["Of those, for Penetration Tester", 7, week.pentester, 20],
-    ["Profile viewers in 90 days", 573, week.viewers, 900],
+    ["Profile viewers in three months", 573, week.viewers, 900],
     ["Comments I write in a week", 13, week.comments, 35],
     ["Median impressions of a post", 268, median(posts.map((p) => p.imp)), 600],
     ["Profile views per 1,000 impressions", 4.1, reach ? Math.round((sum("views") / reach) * 10000) / 10 : null, 8],
@@ -36,7 +38,65 @@ const range = (from, to) =>
       ? Number(from.slice(8)) + " to " + nice(to, false)
       : nice(from, false) + " to " + nice(to, false);
 
-export function view({ s, state, owner, act }) {
+// The one I work on stands on top, what I reached at the bottom. I set a new one here.
+function milestones({ s, state, owner, act }) {
+  const { open, reached } = aimsOf(state),
+    full = (day) => nice(day, false) + " " + day.slice(0, 4);
+  const row = (aim, i) => {
+    const when = aim.at
+      ? "Reached on " + full(dayKey(Date.parse(aim.at)))
+      : (i ? "Next" : "Now") + (aim.day ? ", by " + full(aim.day) + ", " + countdown(s.today, aim.day) : "");
+    return h(
+      "li",
+      { class: aim.at ? "done" : i ? null : "now" },
+      h("p", { class: "topic", text: aim.title }),
+      h("p", { class: "muted", text: when }),
+      owner
+        ? h(
+            "div",
+            { class: "row" },
+            button(aim.at ? "Undo" : "Reached it", () => act({ op: aim.at ? "undo" : "done", id: aim.id }), "small"),
+            aim.own ? remove(aim, act) : null
+          )
+        : null
+    );
+  };
+  const set = (e) => {
+    e.preventDefault();
+    const [title, day] = [...e.target.elements].map((el) => el.value);
+    if (title.trim()) act({ op: "aim", key: newKey("aim"), title, day: day || null });
+  };
+  return band(
+    "Milestones",
+    h("p", {
+      class: "muted",
+      text:
+        "One at a time. When I reach it, the next one moves up. " +
+        (reached.length ? count(reached.length, "milestone") + " reached so far." : "None reached yet.")
+    }),
+    [
+      owner
+        ? h(
+            "form",
+            { class: "fields", onsubmit: set },
+            field("Set a milestone", {
+              id: "aim",
+              class: "wide",
+              maxlength: 100,
+              required: true,
+              placeholder: "Everyone can read it"
+            }),
+            field("By, if it has a date", { id: "aim-day", type: "date", min: s.today }),
+            h("button", { class: "btn small", text: "Set it" })
+          )
+        : null,
+      h("ol", { class: "milestones" }, open.map(row), reached.map(row))
+    ]
+  );
+}
+
+export function view(ctx) {
+  const { s, state, owner, act } = ctx;
   const aim = ([what, start, now, target]) => {
     const value = now ?? start,
       part = Math.max(0, Math.min(1, (value - start) / (target - start || 1)));
@@ -77,12 +137,16 @@ export function view({ s, state, owner, act }) {
       "div",
       { class: "head" },
       h("h1", { text: "Objectives" }),
-      h("p", { class: "lead", text: "One mission: a full-time penetration testing role. Everything here serves it." })
+      h("p", {
+        class: "lead",
+        text: "One mission: a full-time penetration testing role. I go for it one milestone at a time. When I get there the list goes on, with the next one."
+      })
     ),
+    milestones(ctx),
     h(
       "section",
       null,
-      h("h2", { text: "Nine objectives for 31 March" }),
+      h("h2", { text: "Nine numbers by 31 March" }),
       h("ul", { class: "aims" }, targets(s, state).map(aim))
     ),
     band(

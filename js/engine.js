@@ -1,7 +1,9 @@
-// The rules of the game: points, penalties, streak, shields, levels and milestones.
+// The rules of the game: points, penalties, streak, shields, levels, medals and milestones.
 // No page and no network in here, so the site, the reminders and the tests all get the same answer from the same record.
-import { START, END, EID, EXAM, addDays, dayKey, deadline, diff, mode, challengeDay } from "./dates.js";
+import { START, EID, EXAM, addDays, daysOf, dayKey, dayNo, deadline, diff, mode } from "./dates.js";
 import { tasksFor, goalOf, GOALS, CARRY } from "./plan/index.js";
+import { FIRST } from "./plan/milestones.js";
+import { postOf } from "./plan/posts.js";
 import { LABS_NEEDED } from "./plan/study.js";
 
 export const EMPTY = {
@@ -10,7 +12,8 @@ export const EMPTY = {
   done: {},
   count: {},
   light: {},
-  own: [],
+  own: [], // jobs I added to a day
+  aims: [], // milestones I added
   labs: { base: 0, log: {} },
   metrics: {},
   posts: {}
@@ -32,6 +35,9 @@ export const LEVELS = [
   [9800, "Domain admin"],
   [11800, "Root"]
 ];
+const BEYOND = 2500; // after Root every step is as long as the one before
+export const levelAt = (n) =>
+  LEVELS[n] || [LEVELS[LEVELS.length - 1][0] + (n + 1 - LEVELS.length) * BEYOND, "Prestige " + (n + 1 - LEVELS.length)];
 
 // A light day: three small jobs instead of the whole list, once in seven days.
 export const LIGHT = (key) =>
@@ -40,7 +46,7 @@ export const LIGHT = (key) =>
     ["lcomment", "One comment", 3],
     ["lstudy", "15 minutes of video", 15]
   ]
-    .filter(([kind]) => kind !== "lpost" || challengeDay(key))
+    .filter(([kind]) => kind !== "lpost" || postOf(key))
     .map(([kind, title, min]) => ({ id: key + ":" + kind, day: key, kind, title, xp: 10, min, core: true }));
 export const canGoLight = (state, key) =>
   !state.light[key] && !Object.keys(state.light).some((d) => d < key && diff(d, key) < 7);
@@ -56,12 +62,24 @@ export const listOf = (state, key) => [
   ...state.own.filter((t) => t.day === key).map((t) => ({ ...t, kind: "own", xp: 10, min: 15, core: false, own: true }))
 ];
 
-// Holiday nights between a missed job and now. They cost nothing, and the job waits.
-function holidays(day, until) {
-  let nights = 0;
-  for (let d = EID[0]; d <= EID[1]; d = addDays(d, 1)) if (d > day && deadline(d) < until) nights++;
-  return nights;
+// My milestones: what is still open in the order I go for it, what has a date first, and what I reached, the newest first.
+export const AIM = 200; // points for a milestone
+export function aimsOf(raw) {
+  const state = { ...EMPTY, ...raw };
+  const all = [...state.aims.map((aim) => ({ ...aim, own: true })), ...FIRST].map((aim) => ({
+    ...aim,
+    kind: "aim",
+    xp: AIM,
+    at: (state.done[aim.id] || {}).at || null
+  }));
+  const open = all.filter((aim) => !aim.at).sort((a, b) => (a.day || "9999").localeCompare(b.day || "9999"));
+  const reached = all.filter((aim) => aim.at).sort((a, b) => b.at.localeCompare(a.at));
+  return { all, open, reached, now: open[0] || null };
 }
+
+// Holiday nights between a missed job and now. They cost nothing, and the job waits.
+const HOLIDAYS = EID.flatMap(([from, to]) => daysOf(from, to));
+const holidays = (day, until) => HOLIDAYS.filter((d) => d > day && deadline(d) < until).length;
 
 export function score(raw, now) {
   const state = { ...EMPTY, ...raw };
@@ -98,7 +116,7 @@ export function score(raw, now) {
     return { done: Boolean(mark), gone: !mark && late > carry };
   }
 
-  for (let key = first; begun && key <= today && key <= END; key = addDays(key, 1)) {
+  for (let key = first; begun && key <= today; key = addDays(key, 1)) {
     const list = listOf(state, key),
       core = list.filter((t) => t.core);
     const rest = mode(key) === "rest",
@@ -139,10 +157,12 @@ export function score(raw, now) {
     xp += goal.xp;
     kinds.goal = (kinds.goal || 0) + 1;
   }
+  kinds.aim = aimsOf(state).reached.length;
+  xp += kinds.aim * AIM;
   let level = 0;
-  while (LEVELS[level + 1] && xp >= LEVELS[level + 1][0]) level++;
-  const next = LEVELS[level + 1],
-    floor = LEVELS[level][0];
+  while (xp >= levelAt(level + 1)[0]) level++;
+  const [floor, levelName] = levelAt(level),
+    next = levelAt(level + 1)[0];
   const labs = (state.labs.base || 0) + Object.values(state.labs.log || {}).reduce((a, n) => a + n, 0);
   const s = {
     today,
@@ -160,26 +180,30 @@ export function score(raw, now) {
     kinds,
     labs,
     level,
-    levelName: LEVELS[level][1],
-    toNext: next ? next[0] - xp : 0,
-    levelPart: next ? (xp - floor) / (next[0] - floor) : 1
+    levelName,
+    toNext: next - xp,
+    levelPart: (xp - floor) / (next - floor)
   };
-  return { ...s, milestones: MILESTONES.map(([name, test]) => ({ name, got: Boolean(test(s, state)) })) };
+  return { ...s, medals: MEDALS.map(([name, test]) => ({ name, got: Boolean(test(s, state)) })) };
 }
 
-export const MILESTONES = [
+export const MEDALS = [
   ["First job done", (s) => s.finished > 0],
   ["7 days Charlie Mike", (s) => s.best >= 7],
   ["A whole list in one day", (s) => Object.values(s.days).some((d) => d.total > 3 && d.done === d.total)],
   ["10 people messaged", (s) => (s.kinds.dm || 0) + (s.kinds.recruiter || 0) >= 10],
+  ["First milestone", (s) => s.kinds.aim >= 1],
   ["21 days Charlie Mike", (s) => s.best >= 21],
   ["100 comments", (s) => (s.kinds.comment || 0) >= 100],
   ["20 applications", (s) => (s.kinds.apply || 0) >= 20],
   ["100 labs", (s) => s.labs >= 100],
-  ["Day 90 of the challenge", (s, state) => Boolean(state.done["2027-02-19:post"])],
   ["5 weekly objectives", (s) => (s.kinds.goal || 0) >= 5],
   ["All " + LABS_NEEDED + " labs", (s) => s.labs >= LABS_NEEDED],
-  ["BSCP exam taken", (s, state) => Boolean(state.done[EXAM + ":study"])]
+  ["BSCP exam taken", (s, state) => Boolean(state.done[EXAM + ":study"])],
+  ["5 milestones", (s) => s.kinds.aim >= 5],
+  ["100 days Charlie Mike", (s) => s.best >= 100],
+  ["1,000 jobs done", (s) => s.finished >= 1000],
+  ["A year on the list", (s) => s.begun && dayNo(s.today) > 365]
 ];
 
 // What is still open today, for the header and the reminders.

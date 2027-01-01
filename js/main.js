@@ -4,7 +4,7 @@ import { PAUSE, store, load, act as send, flush, listen, undo } from "./store.js
 import { current, isSealed } from "./key.js";
 import { score } from "./engine.js";
 import { nudge } from "./nudge.js";
-import { START, dayKey, count } from "./dates.js";
+import { START, at, dayKey, count } from "./dates.js";
 import * as home from "./views/home.js";
 import * as today from "./views/today.js";
 import * as campaign from "./views/campaign.js";
@@ -15,7 +15,8 @@ import * as owner from "./views/owner.js";
 const page = { home, today, campaign, dispatches, objectives, owner }[document.body.dataset.page]; // the rules are plain HTML
 const app = document.getElementById("app"),
   status = document.getElementById("status");
-let day = dayKey(Date.now());
+const clockNow = () => Math.max(Date.now(), at(START, "00:00")); // a computer with a wrong clock sees Day 1
+let day = dayKey(clockNow());
 
 // Every change answers at once with what it did, and can be taken back for as long as it has not left.
 const SAID = {
@@ -23,7 +24,8 @@ const SAID = {
   light: "Light duty",
   full: "The full list is back",
   own: "Job added",
-  drop: "Job removed",
+  aim: "Milestone set",
+  drop: "Removed",
   link: "Link saved",
   reach: "Numbers saved",
   metrics: "Numbers saved",
@@ -31,9 +33,9 @@ const SAID = {
   base: "Labs saved"
 };
 function act(op) {
-  const before = score(store.state, Date.now());
+  const before = score(store.state, clockNow());
   if (!send(op)) return false;
-  const after = score(store.state, Date.now()),
+  const after = score(store.state, clockNow()),
     points = after.xp - before.xp;
   const text =
     after.level > before.level
@@ -62,7 +64,7 @@ function header(s) {
 }
 
 function draw() {
-  const now = Date.now(),
+  const now = clockNow(),
     s = score(store.state, now);
   header(s);
   if (!page) return;
@@ -86,14 +88,14 @@ function draw() {
 }
 
 function clock() {
-  const now = Date.now();
+  const now = clockNow();
   if (dayKey(now) !== day) {
     day = dayKey(now);
     refresh(); // midnight in Dhaka: a new list, without a reload
     return;
   }
   if (page === today) today.tick(now, day);
-  if (store.owner && store.loaded && day >= START) nudge(store.state, now);
+  if (store.owner && store.loaded) nudge(store.state, now);
 }
 
 async function refresh() {

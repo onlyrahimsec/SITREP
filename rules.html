@@ -11,10 +11,10 @@
     <meta property="og:url" content="https://onlyrahimsec.github.io/SITREP/rules">
     <meta property="og:title" content="Rules of engagement | RahimSec SITREP">
     <meta property="og:description" content="What the ticks, points and squares mean, what you can check, and what stays private.">
-    <meta property="og:image" content="https://onlyrahimsec.github.io/SITREP/brand/og.png">
+    <meta property="og:image" content="https://onlyrahimsec.github.io/SITREP/brand/og.png?v=2">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="The RahimSec padlock beside the word SITREP, a daily situation report">
+    <meta property="og:image:alt" content="RahimSec SITREP. My daily to-do list and milestones, in public. Goal: a full-time pentest role">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#000000">
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -34,6 +34,7 @@
     <link rel="modulepreload" href="./js/nudge.js">
     <link rel="modulepreload" href="./js/ops.js">
     <link rel="modulepreload" href="./js/plan/index.js">
+    <link rel="modulepreload" href="./js/plan/milestones.js">
     <link rel="modulepreload" href="./js/plan/posts.js">
     <link rel="modulepreload" href="./js/plan/study.js">
     <link rel="modulepreload" href="./js/remind.js">
@@ -69,14 +70,14 @@
     <main id="app" tabindex="-1">
       <div class="head">
         <h1>Rules of engagement</h1>
-        <p class="lead">I have 90 days and one mission: a full-time penetration testing role. This page explains the rules, the words, and what you can check yourself.</p>
+        <p class="lead">One list for every day, and one mission: a full-time penetration testing role. This page explains the rules, the words, who can edit, and what you can check yourself.</p>
       </div>
       <section class="band">
         <div class="about">
           <h2>The board</h2>
         </div>
         <div class="content">
-          <p>The picture on the first page is the campaign itself. One block is one day. It is as high as the work planned for that day, and lit as far as the jobs got done. The padlock stands on today. Its shackle rises with every job, and it opens with the last one.</p>
+          <p>The picture on the orders page is the campaign itself. One block is one day. It is as high as the work planned for that day, and lit as far as the jobs got done. The padlock stands on today. Its shackle rises with every job, and it opens with the last one.</p>
           <ul class="blocks">
             <li><img src="./brand/block-open.svg" alt="" width="184" height="172">Nothing done</li>
             <li><img src="./brand/block-part.svg" alt="" width="184" height="172">Three jobs of five</li>
@@ -94,12 +95,13 @@
             <tbody>
               <tr><th scope="row">SITREP</th><td>Situation report. This site is mine, every day.</td></tr>
               <tr><th scope="row">Orders of the day</th><td>Today’s list of jobs.</td></tr>
-              <tr><th scope="row">Campaign</th><td>All 90 days, on a map and on a calendar.</td></tr>
+              <tr><th scope="row">Campaign</th><td>Every day since 1 January 2027, on a map and on a calendar.</td></tr>
               <tr><th scope="row">Dispatches</th><td>My LinkedIn posts.</td></tr>
               <tr><th scope="row">Charlie Mike</th><td>“Continue mission”: how many days in a row I kept going.</td></tr>
               <tr><th scope="row">Armor plate</th><td>Saves one missed day. Seven days in a row earn one.</td></tr>
               <tr><th scope="row">AAR</th><td>After-action review, every Saturday: what worked, what didn’t.</td></tr>
-              <tr><th scope="row">D-Day</th><td>The day of the BSCP exam. D-10 is ten days before it.</td></tr>
+              <tr><th scope="row">Milestone</th><td>What I’m working toward right now. One at a time.</td></tr>
+              <tr><th scope="row">D-Day</th><td>The day the milestone is due. D-10 is ten days before it.</td></tr>
               <tr><th scope="row">2200 Foxtrot</th><td>10 PM in Dhaka. Foxtrot is the military letter for UTC+6.</td></tr>
             </tbody>
           </table>
@@ -110,8 +112,8 @@
           <h2>Orders</h2>
         </div>
         <div class="content">
-          <p>Every day has its own orders, planned before the 90 days began: a post, a few useful comments, real messages, applications on most weekdays, and study. The <a href="./campaign">campaign</a> shows all of it, including the days that went badly.</p>
-          <p>The day number is the count of Career Crackerz, the 90-day challenge I am in, which ends on 19 February. The campaign on this site runs from 1 January to 31 March 2027.</p>
+          <p>Every day has its own orders, planned ahead: study, a few useful comments, real messages, applications on most weekdays, and a post. I can add a job of my own to any day. The <a href="./campaign">campaign</a> shows all of it, including the days that went badly.</p>
+          <p>Day 1 was 1 January 2027, and there is no last day. Two of the jobs belong to Career Crackerz, a challenge I joined in November: a post every day and a daily update. It has its own count and ends on 19 February. This list goes on.</p>
           <table class="points">
             <thead><tr><th scope="col">Job</th><th scope="col">Points</th></tr></thead>
             <tbody>
@@ -122,6 +124,7 @@
               <tr><td>The day’s labs or study</td><td>35</td></tr>
               <tr><td>A machine, a write-up or open-source testing</td><td>35 or 45</td></tr>
               <tr><td>The objective of the week</td><td>100</td></tr>
+              <tr><td>A milestone</td><td>200</td></tr>
             </tbody>
           </table>
         </div>
@@ -139,8 +142,17 @@
           <h2>Charlie Mike</h2>
         </div>
         <div class="content">
-          <p>A day counts when three jobs are done by 10 PM: the post, the comments and the study. Seven days in a row earn an armor plate, and a plate saves one missed day. Once in seven days I can take light duty with three small jobs. The campaign says so when I did.</p>
+          <p>A day counts when its core jobs are done by 10 PM: the comments, the study, and the post on days that have one. Seven days in a row earn an armor plate, and a plate saves one missed day. Once in seven days I can take light duty with three small jobs. The campaign says so when I did.</p>
           <p>In Ramadan the orders are shorter. Eid is a stand-down, and it neither helps nor breaks the run.</p>
+        </div>
+      </section>
+      <section class="band" id="edit">
+        <div class="about">
+          <h2>Who can edit</h2>
+        </div>
+        <div class="content">
+          <p>Everyone can see this site. Only I can edit it.</p>
+          <p>There are no accounts and no forms for visitors. To save a tick, GitHub asks for a key that can write to this one repository, and only I have it. In my browser it is encrypted with a passphrase. Whoever opens the owner page without that key can read it and nothing more.</p>
         </div>
       </section>
       <section class="band">
@@ -169,12 +181,12 @@
           <h2>How it is built</h2>
         </div>
         <div class="content">
-          <p>Plain HTML, CSS and JavaScript on GitHub Pages. No framework, no server, no cookies and no tracking. The record is one JSON file in the repository, and the code is open. If you want to run your own 90 days this way, take it.</p>
+          <p>Plain HTML, CSS and JavaScript on GitHub Pages. No framework, no server, no cookies and no tracking. The record is one JSON file in the repository, and the code is open. If you want to run your own list this way, take it.</p>
         </div>
       </section>
     </main>
     <footer>
-      <p>I tick these jobs myself, and every tick is a commit you can check. Names, companies and messages are never shown.</p>
+      <p>Everyone can read this site. Only I can change it, and every change is a commit you can check. Names, companies and messages are never shown.</p>
       <p class="row"><a href="https://github.com/onlyrahimsec/SITREP">Source</a><a href="https://www.linkedin.com/in/rahimsec">LinkedIn</a><a href="https://github.com/onlyrahimsec">GitHub</a><a href="./owner">Owner</a></p>
     </footer>
     <div id="toast" role="status" aria-live="polite"></div>

@@ -1,6 +1,6 @@
 // The words of the reminders and of the daily log, and the times they are due.
-import { at, dayKey, mode, planDay, challengeDay, deadline, label, nice, count, reportNo, span } from "./dates.js";
-import { openToday, score, listOf, EMPTY } from "./engine.js";
+import { START, at, countdown, dayKey, mode, deadline, label, nice, count, reportNo, span } from "./dates.js";
+import { aimsOf, openToday, score, listOf, EMPTY } from "./engine.js";
 import { LABS_NEEDED } from "./plan/study.js";
 
 export const TIMES = {
@@ -12,7 +12,7 @@ export const TIMES = {
 // The reminder due now, or up to twenty minutes ago: a computer that wakes up late still gets it.
 export function due(now) {
   const key = dayKey(now);
-  if (!planDay(key)) return null;
+  if (key < START) return null;
   const hit = Object.entries(TIMES[mode(key)]).find(([time]) => now >= at(key, time) && now < at(key, time) + 20 * 6e4);
   return hit ? hit[1] : null;
 }
@@ -29,12 +29,14 @@ export function compose(kind, state, now, url = "") {
       (s.overdue.length > 3 ? " and more" : "") +
       "."
     : "";
+  const aim = aimsOf(state).now;
   let parts;
   if (kind === "morning") {
     parts = [
       "Orders for " + label(s.today) + ": " + count(list.length, "job") + ", about " + span(minutes),
       jobs,
       owed,
+      aim ? "Milestone: " + aim.title + (aim.day ? ", " + countdown(s.today, aim.day) : "") + "." : "",
       "Orders close at 2200. Charlie Mike: " + count(s.streak, "day") + "."
     ];
   } else if (!open.length) {
@@ -66,11 +68,10 @@ export function logOf(raw, day) {
     list = listOf(then, day),
     finished = list.filter((t) => done[t.id]);
   if (!finished.length) return "";
-  const s = score(then, end),
-    n = challengeDay(day);
+  const s = score(then, end);
   return (
     [
-      "# SITREP " + reportNo(day) + ", " + nice(day) + " " + day.slice(0, 4) + (n ? ", Day " + n + " of 90" : ""),
+      "# SITREP " + reportNo(day) + ", " + nice(day) + " " + day.slice(0, 4),
       finished.length + " of " + count(list.length, "job") + " done by 10 PM in Dhaka.",
       list
         .map((t) => "- [" + (done[t.id] ? "x" : " ") + "] " + (t.kind === "post" ? "Post: " : "") + t.title)

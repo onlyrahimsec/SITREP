@@ -1,11 +1,9 @@
 // The home page. Its words are plain HTML in index.html, so they are there at once. This adds the pictures and the numbers.
 import { title } from "../title.js";
 import { board } from "../board.js";
-import { listOf } from "../engine.js";
-import { tasksFor } from "../plan/index.js";
-import { POSTS } from "../plan/posts.js";
-import { LABS_NEEDED } from "../plan/study.js";
-import { END, EXAM, START, challengeDay, diff, planDay } from "../dates.js";
+import { aimsOf, listOf } from "../engine.js";
+import { posts } from "./dispatches.js";
+import { countdown, label, nice, season } from "../dates.js";
 
 const STACKED = "(max-width: 60rem), (orientation: portrait) and (max-width: 75rem)"; // as in app.css
 
@@ -27,20 +25,23 @@ const put = (id, text) => (document.getElementById(id).textContent = text);
 export function view({ s, state, loaded }) {
   if (!map) open();
   const key = s.today,
-    list = key < START ? tasksFor(START) : listOf(state, key),
+    list = listOf(state, key),
     done = list.filter((t) => state.done[t.id]).length,
-    on = key >= START && key <= END;
-  const day = challengeDay(key) ? "Day " + challengeDay(key) : key <= EXAM ? "D-" + diff(key, EXAM) : "Today";
-  put("now", loaded && on ? day + ": " + done + " of " + list.length + " jobs done so far." : "\u00a0");
-  put("door-orders", loaded && on ? done + " of " + list.length + " done" : "");
-  put("door-campaign", on ? "Day " + planDay(key) + " of 90" : "");
-  const out = POSTS.filter(([d]) => state.done[d + ":post"]).length;
-  put("door-dispatches", loaded ? out + " of " + POSTS.length + " out" : "");
-  put("door-objectives", loaded ? s.labs + " of " + LABS_NEEDED + " labs" : "");
+    { now: aim, reached } = aimsOf(state);
+  put("now", loaded ? label(key) + ": " + done + " of " + list.length + " jobs done so far." : "\u00a0");
+  put("aim", loaded && aim ? aim.title : "\u00a0");
+  put("aim-day", loaded && aim && aim.day ? nice(aim.day, false) + ", " + countdown(key, aim.day) : "");
+  put("door-orders", loaded ? done + " of " + list.length + " done" : "");
+  put("door-campaign", label(key));
+  const all = posts(key),
+    out = all.filter(({ day }) => state.done[day + ":post"]).length;
+  put("door-dispatches", loaded ? out + " of " + all.length + " out" : "");
+  put("door-objectives", loaded ? reached.length + " reached" : "");
 
-  const part = on && list.length ? done / list.length : 0;
+  const part = list.length ? done / list.length : 0;
   map.replaceChildren(
-    board({ state, days: s.days, today: key, part, open: part === 1, lights: false, since: null, whole: true }).el
+    board({ state, days: s.days, today: key, part, open: part === 1, lights: false, since: null, whole: season(key) })
+      .el
   );
   return null; // nothing to put on the page, it is all there
 }

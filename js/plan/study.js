@@ -29,8 +29,9 @@ export const STUDY = [
   ["2027-03-25", "2027-03-25", "BSCP exam", 0],
   ["2027-03-26", "2027-03-31", "CPTS, the first two modules", 0]
 ];
+const NEXT = ["", "", "Hack The Box CPTS, the next module", 0]; // after the last row, until I plan what comes next
 export const studyOn = (key) => {
-  const row = STUDY.find(([from, to]) => key >= from && key <= to);
+  const row = STUDY.find(([from, to]) => key >= from && key <= to) || (key > STUDY[STUDY.length - 1][1] && NEXT);
   return row ? { topic: row[2], labs: row[3], min: row[4] || 60 } : null;
 };
 
