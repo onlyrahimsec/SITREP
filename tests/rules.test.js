@@ -35,8 +35,8 @@ test("a missed job comes back for three days, a comment for one, and then it is 
     score(record, time(at))
       .overdue.filter((t) => t.day === START)
       .map((t) => t.kind);
-  assert.deepEqual(back("2027-01-02T10:00:00"), ["post", "site", "comment", "study", "reply"]);
-  assert.deepEqual(back("2027-01-03T10:00:00"), ["post", "study"]);
+  assert.deepEqual(back("2027-01-02T10:00:00"), ["study", "session", "post", "site", "comment", "reply"]);
+  assert.deepEqual(back("2027-01-03T10:00:00"), ["study", "post"]);
   assert.deepEqual(back("2027-01-04T23:00:00"), []);
   assert.ok(score(record, time("2027-01-05T10:00:00")).lost.some((t) => t.day === START));
 });
