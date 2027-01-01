@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { apply, postLink } from "../site/js/ops.js";
-import { score, EMPTY } from "../site/js/engine.js";
+import { aimsOf, score, EMPTY } from "../site/js/engine.js";
 import { compose, due, logOf } from "../site/js/remind.js";
 import { tasksFor } from "../site/js/plan/index.js";
 import { START } from "../site/js/dates.js";
@@ -13,7 +13,7 @@ const run = (...ops) => ops.reduce((r, op) => apply(r.state, op, now), { state: 
 test("counters, labs, own jobs and undo", () => {
   const four = run({ op: "count", id: "2027-01-05:comment", n: 4 });
   assert.ok(!four.state.done["2027-01-05:comment"]);
-  assert.equal(four.message, "Day 45: Comment on 5 posts, 4 of 5");
+  assert.equal(four.message, "Day 5: Comment on 5 posts, 4 of 5");
   assert.ok(run({ op: "count", id: "2027-01-05:comment", n: 5 }).state.done["2027-01-05:comment"]);
 
   const study = { op: "done", id: "2027-01-05:study" };
@@ -27,12 +27,52 @@ test("counters, labs, own jobs and undo", () => {
 });
 
 test("a commit message says what was done, never with whom", () => {
-  assert.equal(run({ op: "done", id: "2027-01-05:post" }).message, "Day 45: Post, Following up on an application");
-  assert.equal(run({ op: "done", id: "2027-01-04:recruiter" }).message, "Day 44: Message one recruiter");
+  assert.equal(run({ op: "done", id: "2027-01-05:post" }).message, "Day 5: Post, Following up on an application");
+  assert.equal(run({ op: "done", id: "2027-01-04:recruiter" }).message, "Day 4: Message one recruiter");
   assert.equal(
     run({ op: "done", id: "goal:2027-01-09" }).message,
     "Weekly objective reached: List 30 people worth learning from"
   );
+});
+
+test("a job can be planned for a later day, also after the planned months", () => {
+  const own = { op: "own", key: "own-abcd1234", day: "2027-06-15", title: "Renew my passport photo" };
+  assert.equal(run(own).message, "Day 166: Add a job, Renew my passport photo");
+  assert.throws(() => run({ ...own, day: "2027-01-04" })); // the past stays as it was
+  assert.throws(() => run({ ...own, day: "2029-01-01" }));
+});
+
+test("milestones: I set one, the nearest date comes first, and a reached one makes room for the next", () => {
+  const labs = { op: "aim", key: "aim-abcd1234", title: " Solve\n20 labs ", day: "2027-01-12" },
+    idea = { op: "aim", key: "aim-zzzz9999", title: "Speak at a meetup", day: null };
+  const two = run(labs, idea);
+  assert.equal(run(labs).message, "New milestone: Solve 20 labs, by 12 January 2027");
+  assert.equal(two.message, "New milestone: Speak at a meetup");
+  assert.deepEqual(
+    aimsOf(two.state).open.map((aim) => aim.id),
+    ["aim-abcd1234", "aim:bscp", "aim-zzzz9999", "aim:cpts", "aim:role"]
+  );
+
+  const done = run(labs, { op: "done", id: labs.key });
+  assert.equal(done.message, "Milestone reached: Solve 20 labs");
+  assert.equal(aimsOf(done.state).now.id, "aim:bscp");
+  assert.equal(aimsOf(done.state).reached[0].id, labs.key);
+  assert.equal(score(done.state, now).xp - score(run(labs).state, now).xp, 200);
+  const back = run(labs, { op: "done", id: labs.key }, { op: "undo", id: labs.key });
+  assert.equal(back.message, "Milestone reopened: Solve 20 labs");
+  assert.equal(aimsOf(back.state).now.id, labs.key);
+
+  assert.equal(run(labs, { op: "drop", id: labs.key }).message, "Milestone removed: Solve 20 labs");
+  assert.equal(run({ op: "done", id: "aim:bscp" }).message, "Milestone reached: Pass the BSCP exam"); // before its day
+  for (const op of [
+    { op: "drop", id: "aim:bscp" },
+    { op: "done", id: "aim-nobody00" },
+    { ...labs, title: " " },
+    { ...labs, day: "2027-01-04" },
+    { ...labs, day: "soon" },
+    { ...labs, key: "aim:bscp" }
+  ])
+    assert.throws(() => run(op), JSON.stringify(op));
 });
 
 test("bad input is refused", () => {
@@ -72,6 +112,7 @@ test("reminders are due three times a day, never on Eid, and name what is open",
   assert.equal(due(time("2027-02-15T21:03:00")), "last");
   assert.equal(due(time("2027-01-05T15:00:00")), null);
   assert.equal(due(time("2027-03-11T09:00:00")), null);
+  assert.equal(due(time("2028-07-05T09:04:00")), "morning"); // the reminders go on with the list
 
   const jobs = tasksFor("2027-01-05"),
     some = run(...jobs.slice(0, 2).map((t) => ({ op: "done", id: t.id }))).state;
@@ -85,7 +126,7 @@ test("the log of a day holds what was done by 10 PM, and an empty day has none",
   const record = doneOn([START]);
   record.done["2027-01-01:reply"].at = new Date(time("2027-01-01T22:40:00")).toISOString();
   const log = logOf(record, START);
-  assert.match(log, /^# SITREP 041, Friday, 1 January 2027, Day 41 of 90\n\n4 of 5 jobs done by 10 PM/);
+  assert.match(log, /^# SITREP 001, Friday, 1 January 2027\n\n4 of 5 jobs done by 10 PM/);
   assert.match(log, /- \[ \] Answer the comments/);
   assert.equal(logOf({ ...EMPTY, started: START }, START), "");
 });
