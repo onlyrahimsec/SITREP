@@ -92,6 +92,7 @@ test("the day begins with the labs, and in Ramadan with people", () => {
   const order = (day) => shiftsOf(day, tasksFor(day)).map(({ time, jobs }) => time + ": " + jobs[0].kind);
   assert.deepEqual(order("2027-01-08"), ["3 PM: study", "4:45 PM: session", "6:15 PM: post"]);
   assert.deepEqual(order("2027-02-15"), ["10 AM: post", "2:30 PM: study", "4:45 PM: session", "After iftar: writeup"]);
+  assert.deepEqual(order("2027-03-16"), ["3 PM: study", "5:05 PM: session", "6:15 PM: comment"]); // two hours in one go
   for (const day of plannedDays()) {
     const shifts = shiftsOf(day, tasksFor(day)),
       starts = shifts.map(({ start }) => start).filter(Boolean);
