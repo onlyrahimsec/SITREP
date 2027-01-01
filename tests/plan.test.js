@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { plannedDays, tasksFor, goalOf, GOALS } from "../site/js/plan/index.js";
+import { plannedDays, tasksFor, goalOf, shiftsOf, GOALS } from "../site/js/plan/index.js";
 import { POSTS, TYPE, postOf } from "../site/js/plan/posts.js";
-import { STUDY, CPTS } from "../site/js/plan/study.js";
+import { STUDY, CPTS, LABS_NEEDED, WRITEUPS } from "../site/js/plan/study.js";
+import { LABS, labsOn } from "../site/js/plan/labs.js";
+import { OFF_DUTY, sessionOn } from "../site/js/plan/sessions.js";
 import { EXAM, PLANNED, addDays, challengeDay, dayNo, daysOf, dow, label, mode } from "../site/js/dates.js";
 
 test("the count starts on 1 January and has no end, and Career Crackerz keeps its own", () => {
@@ -23,7 +25,7 @@ test("the list goes on after the planned days: work every day, three posts a wee
   for (const day of daysOf(addDays(PLANNED, 1), "2029-12-31")) {
     const kinds = tasksFor(day).map((t) => t.kind);
     if (mode(day) === "rest") continue;
-    assert.ok(kinds.includes("study") && kinds.includes("comment"), day);
+    for (const kind of ["study", "session", "comment"]) assert.ok(kinds.includes(kind), day + " " + kind);
     assert.equal(new Set(kinds).size, kinds.length, day);
   }
   assert.deepEqual(tasksFor("2027-05-17"), []); // Eid
@@ -52,15 +54,52 @@ test("posts have a known type, a day in the plan and a short topic", () => {
 test("the study plan has no gap except Eid", () => {
   for (const day of plannedDays()) {
     const rows = STUDY.filter(([from, to]) => day >= from && day <= to);
-    assert.equal(rows.length, mode(day) === "rest" ? 0 : 1, day);
+    assert.equal(rows.length > 0, mode(day) !== "rest", day);
   }
   assert.equal(CPTS.length, 28);
 });
 
-test("a normal day stays under four hours, a Ramadan day under two hours forty", () => {
+test("every lab of the Academy has one day, a number and an address, and is solved before its write-up", () => {
+  assert.equal(LABS_NEEDED, 239);
+  assert.equal(new Set(LABS.map((lab) => lab.url)).size, 239);
+  assert.deepEqual(
+    plannedDays()
+      .flatMap(labsOn)
+      .map((lab) => lab.no),
+    LABS.map((lab, i) => i + 1)
+  );
+  for (const lab of LABS) {
+    assert.match(lab.url, /^https:\/\/portswigger\.net\/web-security\/[a-z0-9/-]+\/lab(-[a-z0-9-]+)?$/, lab.title);
+    assert.ok(labsOn(lab.day).includes(lab) && lab.min > 0 && lab.topic, lab.title);
+  }
+  assert.equal(WRITEUPS.length, 21);
+  for (const { day, lab } of WRITEUPS) assert.ok(lab.day < day && tasksFor(day).some((t) => t.kind === "writeup"), day);
+});
+
+test("half an hour of practice every day, except on Eid and on the day of the exam", () => {
+  for (const day of plannedDays()) {
+    const session = sessionOn(day),
+      job = tasksFor(day).find((t) => t.kind === "session");
+    assert.equal(Boolean(session), Boolean(job), day);
+    assert.equal(Boolean(session), mode(day) !== "rest" && day !== EXAM, day);
+    if (session) assert.ok(session.title && session.todo && session.min <= 30, day);
+    if (session && session.url) assert.ok(/^https:\/\//.test(session.url) && session.video && session.by, day);
+  }
+  for (const pick of OFF_DUTY) assert.ok(/^https:\/\//.test(pick.url) && pick.title && pick.by, pick.from);
+});
+
+test("the day begins with the labs, and in Ramadan with people", () => {
+  const order = (day) => shiftsOf(day, tasksFor(day)).map(({ time, jobs }) => time + ": " + jobs[0].kind);
+  assert.deepEqual(order("2027-01-08"), ["3 PM: study", "4:45 PM: session", "6:15 PM: post"]);
+  assert.deepEqual(order("2027-02-15"), ["10 AM: post", "2:30 PM: study", "4:45 PM: session", "After iftar: writeup"]);
+  for (const day of plannedDays())
+    assert.equal(shiftsOf(day, tasksFor(day)).flatMap(({ jobs }) => jobs).length, tasksFor(day).length, day);
+});
+
+test("the work fits between 3 PM and 10 PM with an hour and a half to spare, and a Ramadan day is shorter", () => {
   for (const day of daysOf("2027-01-01", "2027-12-31")) {
     const minutes = tasksFor(day).reduce((sum, t) => sum + t.min, 0);
-    if (day !== EXAM) assert.ok(minutes <= (mode(day) === "ramadan" ? 160 : 240), day + ": " + minutes);
+    assert.ok(minutes <= (mode(day) === "ramadan" ? 220 : 330), day + ": " + minutes);
   }
 });
 
