@@ -1,11 +1,11 @@
-# Reminders on my phone at 9 AM, 7 PM and 9:30 PM in Dhaka, in Ramadan at 10 AM, 7 PM and 9 PM.
+# Reminders on my phone at 3 PM, 7 PM and 9:30 PM in Dhaka, in Ramadan at 10 AM, 7 PM and 9 PM.
 # Each one starts a few minutes early, because GitHub runs scheduled jobs a little late.
 name: Reminders
 
 on:
   schedule:
-    - cron: "53 2 * * *"
     - cron: "53 3 * * *"
+    - cron: "53 8 * * *"
     - cron: "53 12 * * *"
     - cron: "53 14 * * *"
     - cron: "23 15 * * *"
@@ -31,4 +31,4 @@ jobs:
         if: env.TG_TOKEN != '' || env.WA_TOKEN != ''
         run: node scripts/remind.js
         env:
-          SCHEDULED: ${{ fromJSON('{"53 2 * * *":"09:00","53 3 * * *":"10:00","53 12 * * *":"19:00","53 14 * * *":"21:00","23 15 * * *":"21:30"}')[github.event.schedule] }}
+          SCHEDULED: ${{ fromJSON('{"53 3 * * *":"10:00","53 8 * * *":"15:00","53 12 * * *":"19:00","53 14 * * *":"21:00","23 15 * * *":"21:30"}')[github.event.schedule] }}
