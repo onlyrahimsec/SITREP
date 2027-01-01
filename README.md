@@ -18,7 +18,7 @@ Everyone can see it. Only I can edit it.
 
 | Page | What is on it |
 |---|---|
-| [Home](https://onlyrahimsec.github.io/SITREP/) | The briefing: why I built this, how it works, and the way to every page |
+| [Home](https://onlyrahimsec.github.io/SITREP/) | Today at a glance: every job, what is done, and the time in Dhaka. Then the briefing: why I built this and how it works |
 | [Orders](https://onlyrahimsec.github.io/SITREP/orders) | Today's list with every lab and video by name, the time left until 10 PM, this week's objective, the milestone, and my service record |
 | [Campaign](https://onlyrahimsec.github.io/SITREP/campaign) | Every day since 1 January 2027 on a map and on a calendar, including the ones that went badly, and the days ahead |
 | [Dispatches](https://onlyrahimsec.github.io/SITREP/dispatches) | My LinkedIn posts, planned and published, with a link once each one is out |
@@ -78,7 +78,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no dependency, no s
 | `site/js/engine.js` | The rules: points, penalties, Charlie Mike, armor plates, levels, milestones |
 | `site/js/ops.js` | Every change to the record as one small, checked operation |
 | `site/js/store.js` | Saving: what waits, what is on its way, and Undo |
-| `site/js/board.js`, `site/js/title.js` | The pictures: one block for each day, and the title that stands on the floor. Both are drawn by `site/js/solid.js` |
+| `site/js/board.js`, `site/js/stack.js` | The pictures: one block for each day, and today taken apart into one plate for each job. Both are drawn with `site/js/solid.js` |
 | `data/`, `log/` | The record, written by the site when I tick |
 | `scripts/`, `tests/` | Publishing, reminders and the tests |
 
