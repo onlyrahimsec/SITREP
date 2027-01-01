@@ -1111,6 +1111,7 @@ Objective of the week: **Pass a practice exam**
 **Tuesday, 16 March, Day 75**
 
 - First practice exam, two hours: [PortSwigger's practice exam](https://portswigger.net/web-security/certification/practice-exam)
+  - Two hours in one go, as in the exam. The half hour for my mistakes can wait for the evening.
 - Interview: only the video today: [Answering interview questions: English at Work 02](https://www.youtube.com/watch?v=sj-dX3fZmq0), BBC Learning English
   - The practice exam comes first.
 - Comment on 5 posts
@@ -1164,6 +1165,7 @@ Objective of the week: **Sit the BSCP exam**
 
 - Post, proof: From passing an exam to reviewing it
 - Second practice exam, two hours: [PortSwigger's practice exam](https://portswigger.net/web-security/certification/practice-exam)
+  - Two hours in one go, as in the exam. The half hour for my mistakes can wait for the evening.
 - Spoken English: only the video today: [How to prepare for an interview: English at Work 01](https://www.youtube.com/watch?v=KN2jyw6D1ak), BBC Learning English
   - The second practice exam comes first.
 - Comment on 5 posts
