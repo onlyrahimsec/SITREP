@@ -162,7 +162,10 @@ export function tasksFor(key) {
     });
   if (ON.metrics.includes(d)) add("metrics", "Write down this week's LinkedIn numbers", 10, 5);
   add("reply", "Answer the comments on my posts", 10, 10);
-  if (ON.review.includes(d)) add("review", "Weekly after-action review (AAR)", 15, 10);
+  if (ON.review.includes(d))
+    add("review", "Weekly after-action review (AAR)", 15, 10, {
+      todo: "What worked, what didn't, and one change for next week. Three lines in my own notes."
+    });
   return shiftsOf(key, out).flatMap((shift) => shift.jobs);
 }
 
