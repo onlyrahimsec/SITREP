@@ -115,7 +115,7 @@ Objective of the week: **Put this tracker online**
 
 **Saturday, 2 January, Day 2**
 
-- Post, short post: Where my new followers came from
+- Post, short post: An API key inside a redirect
 - Access control: 6 labs
   - 6 [User ID controlled by request parameter, with unpredictable user IDs](https://portswigger.net/web-security/access-control/lab-user-id-controlled-by-request-parameter-with-unpredictable-user-ids)
   - 7 [User ID controlled by request parameter with data leakage in redirect](https://portswigger.net/web-security/access-control/lab-user-id-controlled-by-request-parameter-with-data-leakage-in-redirect)
@@ -127,6 +127,7 @@ Objective of the week: **Put this tracker online**
   - I explain to a client what I do, in one minute, three times.
 - Comment on 5 posts
 - Weekly after-action review (AAR)
+  - What worked, what didn't, and one change for next week. Three lines in my own notes.
 
 ## 3 January to 9 January
 
@@ -233,6 +234,7 @@ Objective of the week: **List 30 people worth learning from**
 - Comment on 5 posts
 - Set up a local lab for an open-source app
 - Weekly after-action review (AAR)
+  - What worked, what didn't, and one change for next week. Three lines in my own notes.
 
 ## 10 January to 16 January
 
@@ -345,6 +347,7 @@ Objective of the week: **10 saves on the first two documents**
 - Comment on 5 posts
 - One Hack The Box machine
 - Weekly after-action review (AAR)
+  - What worked, what didn't, and one change for next week. Three lines in my own notes.
 
 ## 17 January to 23 January
 
@@ -451,6 +454,7 @@ Objective of the week: **5 real conversations**
 - Open-source app: every access control check
 - One mystery lab, against the clock: [PortSwigger's mystery lab challenge](https://portswigger.net/web-security/mystery-lab-challenge)
 - Weekly after-action review (AAR)
+  - What worked, what didn't, and one change for next week. Three lines in my own notes.
 
 ## 24 January to 30 January
 
@@ -566,6 +570,7 @@ Objective of the week: **38 labs in one week**
 - Comment on 5 posts
 - One mystery lab, against the clock: [PortSwigger's mystery lab challenge](https://portswigger.net/web-security/mystery-lab-challenge)
 - Weekly after-action review (AAR)
+  - What worked, what didn't, and one change for next week. Three lines in my own notes.
 
 ## 31 January to 6 February
 
@@ -667,6 +672,7 @@ Objective of the week: **20 applications sent, each written for the role**
 - Second open-source app: read the code first
 - One mystery lab, against the clock: [PortSwigger's mystery lab challenge](https://portswigger.net/web-security/mystery-lab-challenge)
 - Weekly after-action review (AAR)
+  - What worked, what didn't, and one change for next week. Three lines in my own notes.
 
 ## 7 February to 13 February
 
@@ -758,6 +764,7 @@ Objective of the week: **A Ramadan routine that holds**
 - Write up what one week taught me
 - One mystery lab, against the clock: [PortSwigger's mystery lab challenge](https://portswigger.net/web-security/mystery-lab-challenge)
 - Weekly after-action review (AAR)
+  - What worked, what didn't, and one change for next week. Three lines in my own notes.
 
 ## 14 February to 20 February
 
@@ -844,6 +851,7 @@ Objective of the week: **Publish the Career Crackerz document**
   - Three minutes: what could happen, how urgent it is, what to do.
 - One mystery lab, against the clock: [PortSwigger's mystery lab challenge](https://portswigger.net/web-security/mystery-lab-challenge)
 - Weekly after-action review (AAR)
+  - What worked, what didn't, and one change for next week. Three lines in my own notes.
 
 ## 21 February to 27 February
 
@@ -932,6 +940,7 @@ Objective of the week: **Go back to 10 people with something new**
 - Open-source app: write down what I found
 - One mystery lab, against the clock: [PortSwigger's mystery lab challenge](https://portswigger.net/web-security/mystery-lab-challenge)
 - Weekly after-action review (AAR)
+  - What worked, what didn't, and one change for next week. Three lines in my own notes.
 
 ## 28 February to 6 March
 
@@ -1024,6 +1033,7 @@ Objective of the week: **229 labs done, ten to go**
 - Open-source app: follow up on the report
 - One mystery lab, against the clock: [PortSwigger's mystery lab challenge](https://portswigger.net/web-security/mystery-lab-challenge)
 - Weekly after-action review (AAR)
+  - What worked, what didn't, and one change for next week. Three lines in my own notes.
 
 ## 7 March to 13 March
 
@@ -1156,6 +1166,7 @@ Objective of the week: **Pass a practice exam**
 - Comment on 5 posts
 - Update my portfolio and CV
 - Weekly after-action review (AAR)
+  - What worked, what didn't, and one change for next week. Three lines in my own notes.
 
 ## 21 March to 27 March
 
@@ -1215,6 +1226,7 @@ Objective of the week: **Sit the BSCP exam**
 - Comment on 5 posts
 - One Hack The Box machine, with a short report
 - Weekly after-action review (AAR)
+  - What worked, what didn't, and one change for next week. Three lines in my own notes.
 
 ## 28 March to 31 March
 
