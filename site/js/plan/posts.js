@@ -12,7 +12,7 @@ export const TYPE = {
 
 export const POSTS = [
   ["2027-01-01", "proof", "My 2026 certificates in one picture"],
-  ["2027-01-02", "short", "Where my new followers came from"],
+  ["2027-01-02", "short", "An API key inside a redirect"],
   ["2027-01-03", "proof", "BSCP or CPTS first, and why"],
   ["2027-01-04", "short", "What a login error gives away"],
   ["2027-01-05", "short", "Following up on an application"],
